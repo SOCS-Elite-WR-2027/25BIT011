@@ -12,6 +12,9 @@ abstract final class AppIcons {
   static const IconData postUpdate = Icons.add_comment_outlined;
   static const IconData submitFeedback = Icons.rate_review_outlined;
   static const IconData actionItems = Icons.checklist_outlined;
+  static const IconData bookmark = Icons.bookmark_rounded;
+  static const IconData bookmarkOutline = Icons.bookmark_border_rounded;
+  static const IconData deadline = Icons.schedule_outlined;
   static const IconData add = Icons.add_rounded;
   static const IconData sync = Icons.sync_rounded;
   static const IconData darkMode = Icons.dark_mode_outlined;
