@@ -38,6 +38,19 @@ abstract final class AppStrings {
   static const String closesToday = 'Closes today';
   static const String closesTomorrow = 'Closes tomorrow';
   static const String noDeadline = 'No deadline';
+  static const String requiredQuestion = 'Required';
+  static const String next = 'Next';
+  static const String back = 'Back';
+  static const String cancel = 'Cancel';
+  static const String requiredAnswerMessage = 'Please answer this question.';
+  static const String submitConfirmationTitle = 'Submit survey?';
+  static const String submitConfirmationBody =
+      'Your answers will be saved locally and queued for sync.';
+  static const String alreadySubmittedTitle = 'Already submitted';
+  static const String alreadySubmittedBody =
+      'This survey only accepts one response from this device.';
+  static const String submissionSuccess = 'Response submitted.';
+  static const String draftSaved = 'Draft saved.';
   static const String createSurvey = 'Create survey';
   static const String saveDraft = 'Save draft';
   static const String submit = 'Submit';

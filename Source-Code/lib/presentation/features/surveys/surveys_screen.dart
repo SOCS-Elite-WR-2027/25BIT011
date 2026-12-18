@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/bookmark.dart';
 import '../../../models/survey.dart';
 import '../../../providers/app_state_controller.dart';
+import '../survey_take/survey_take_screen.dart';
 import 'surveys_controller.dart';
 import 'widgets/survey_filter_bar.dart';
 import 'widgets/survey_list.dart';
@@ -91,12 +92,31 @@ class _SurveysScreenState extends State<SurveysScreen>
                 responseCounts: responseCounts,
                 bookmarkedIds: bookmarkedIds,
                 onToggleBookmark: (survey) => _toggleBookmark(controller, survey),
+                onOpenSurvey: (survey) => _openSurvey(context, controller, survey),
               ),
             ),
           ],
         );
       },
     );
+  }
+
+  Future<void> _openSurvey(
+    BuildContext context,
+    AppStateController controller,
+    Survey survey,
+  ) async {
+    final submitted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<void>(
+        builder: (_) => AppStateScope(
+          controller: controller,
+          child: SurveyTakeScreen(surveyId: survey.id),
+        ),
+      ),
+    );
+    if (submitted == true) {
+      await controller.refresh();
+    }
   }
 
   Future<void> _toggleBookmark(

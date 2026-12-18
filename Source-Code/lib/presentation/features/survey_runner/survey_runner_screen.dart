@@ -1,27 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'widgets/progress_header.dart';
-import 'widgets/question_page.dart';
+import '../survey_take/survey_take_screen.dart';
 
 class SurveyRunnerScreen extends StatelessWidget {
-  const SurveyRunnerScreen({super.key});
+  const SurveyRunnerScreen({super.key, required this.surveyId});
+
+  final String surveyId;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Survey runner')),
-      body: const Column(
-        children: <Widget>[
-          ProgressHeader(current: 1, total: 1),
-          Expanded(child: QuestionPage(question: 'Question 1')),
-        ],
-      ),
-      bottomNavigationBar: const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Text('Save draft / Submit'),
-        ),
-      ),
-    );
+    return SurveyTakeScreen(surveyId: surveyId);
   }
 }

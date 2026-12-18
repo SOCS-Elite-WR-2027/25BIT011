@@ -14,12 +14,14 @@ class SurveyList extends StatelessWidget {
     required this.responseCounts,
     required this.bookmarkedIds,
     required this.onToggleBookmark,
+    this.onOpenSurvey,
   });
 
   final List<Survey> surveys;
   final Map<String, int> responseCounts;
   final Set<String> bookmarkedIds;
   final ValueChanged<Survey> onToggleBookmark;
+  final ValueChanged<Survey>? onOpenSurvey;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +53,7 @@ class SurveyList extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 isThreeLine: true,
+                onTap: onOpenSurvey == null ? null : () => onOpenSurvey!(survey),
                 trailing: IconButton(
                   tooltip: isBookmarked
                       ? AppStrings.removeBookmark
