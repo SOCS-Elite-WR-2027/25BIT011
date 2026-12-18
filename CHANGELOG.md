@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2eb6a8e] - 2026-12-18 21:36:02 IST
+
+- **Progression**: `5f9aa2f` --> `2ca9772` --> `2eb6a8e`
+- **Old Commit Hash**: `5f9aa2f` (changelog commit: `2ca9772`)
+- **New Commit Hash**: `2eb6a8e`
+- **Timestamp (IST)**: `2026-12-18 21:36:02 IST`
+- **Commit Message**: `feat(ui): add app state shell`
+
+### Progression Summary
+Added AppStateController as a ChangeNotifier with loading, mutation, reset, refresh, and destination-selection methods over LocalStorageService.
+Wired the controller through AppStateScope and app startup so seeded data is available before the first frame.
+Built AppShell with five Material 3 destinations and a responsive NavigationRail for wide layouts/web.
+Added Feedback and Track screens plus controller/shell tests; static path checks pass, but Flutter/Dart tests could not run.
+
+### Keylogger Report
+The latest log 2026-12-18__14-02-54.log still covers only earlier setup and phase prompts, including the repository URL and Source-Code path question.
+It contains no Phase 7 shell or controller edits or the primary commit hash because the log predates this work.
+The PROMPT.md Visual Studio Code entry predates the app state implementation.
+No keylogged editor activity contradicts the generated state and shell files.
+
+---
+
 ## [5f9aa2f] - 2026-12-18 21:30:17 IST
 
 - **Progression**: `afe56c0` --> `7d301ef` --> `5f9aa2f`
