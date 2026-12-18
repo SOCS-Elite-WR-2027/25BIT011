@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [afe56c0] - 2026-12-18 21:25:54 IST
+
+- **Progression**: `4745fd1` --> `7b5f060` --> `afe56c0`
+- **Old Commit Hash**: `4745fd1` (changelog commit: `7b5f060`)
+- **New Commit Hash**: `afe56c0`
+- **Timestamp (IST)**: `2026-12-18 21:25:54 IST`
+- **Commit Message**: `feat(models): add domain models`
+
+### Progression Summary
+Added immutable Survey, SurveyQuestion, SurveyResponse, Announcement, FeedbackItem, and CoordinationTask models with toJson, fromJson, and copyWith.
+Added SurveyAnswer and FeedbackComment supporting models plus shared serialization helpers and question/status enums.
+Moved CivicStatus into models and re-exported it from the theme to preserve existing UI usage.
+Added model round-trip tests; static path checks pass, but Flutter/Dart remain unavailable so tests could not run.
+
+### Keylogger Report
+The latest log 2026-12-18__14-02-54.log still covers only earlier setup and phase prompts, including the repository URL and Source-Code path question.
+It contains no Phase 5 model file edits or the primary commit hash because the log predates this work.
+The PROMPT.md Visual Studio Code entry predates the domain models implementation.
+No keylogged editor activity contradicts the generated model files.
+
+---
+
 ## [4745fd1] - 2026-12-18 21:18:31 IST
 
 - **Progression**: `35aa9b0` --> `c9fc7ad` --> `4745fd1`
