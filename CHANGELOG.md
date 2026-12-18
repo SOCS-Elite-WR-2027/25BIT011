@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7bb05ac] - 2026-12-18 21:41:46 IST
+
+- **Progression**: `2eb6a8e` --> `aaed1de` --> `7bb05ac`
+- **Old Commit Hash**: `2eb6a8e` (changelog commit: `aaed1de`)
+- **New Commit Hash**: `7bb05ac`
+- **Timestamp (IST)**: `2026-12-18 21:41:46 IST`
+- **Commit Message**: `feat(home): build neighbourhood hub`
+
+### Progression Summary
+Built the Neighborhood Hub home dashboard with a community welcome header and participation stats for active surveys, responses, and open action items.
+Added pinned neighborhood announcements and Closing Soon survey cards backed by AppStateController data.
+Added Take Survey, Post Update, and Submit Feedback quick actions wired to the shell destinations.
+Added a dashboard widget test; static path checks pass, but Flutter/Dart tests and the requested screenshot capture remain unavailable.
+
+### Keylogger Report
+The latest log 2026-12-18__14-02-54.log still covers only earlier setup and phase prompts, including the repository URL and Source-Code path question.
+It contains no Phase 8 home dashboard edits or the primary commit hash because the log predates this work.
+The PROMPT.md Visual Studio Code entry predates the dashboard implementation.
+No keylogged editor activity contradicts the generated home files.
+
+---
+
 ## [2eb6a8e] - 2026-12-18 21:36:02 IST
 
 - **Progression**: `5f9aa2f` --> `2ca9772` --> `2eb6a8e`
