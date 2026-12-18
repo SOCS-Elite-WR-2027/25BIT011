@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [53da362] - 2026-12-18 21:46:30 IST
+
+- **Progression**: `7bb05ac` --> `c116c19` --> `53da362`
+- **Old Commit Hash**: `7bb05ac` (changelog commit: `c116c19`)
+- **New Commit Hash**: `53da362`
+- **Timestamp (IST)**: `2026-12-18 21:46:30 IST`
+- **Commit Message**: `feat(surveys): add directory filters`
+
+### Progression Summary
+Rebuilt SurveysScreen as a filterable neighborhood survey directory with search, category chips, and Active/Drafts/Closed status tabs.
+Added response-count badges, deadline indicators, status badges, and survey bookmark toggles backed by AppStateController.
+Added category/status helper logic and widget tests covering search, chip filtering, and bookmark saving.
+Static path checks pass, but Flutter/Dart tests and the requested screenshot capture remain unavailable.
+
+### Keylogger Report
+The latest log 2026-12-18__14-02-54.log still covers only earlier setup and phase prompts, including the repository URL and Source-Code path question.
+It contains no Phase 9 survey directory edits or the primary commit hash because the log predates this work.
+The PROMPT.md Visual Studio Code entry predates the survey directory implementation.
+No keylogged editor activity contradicts the generated survey files.
+
+---
+
 ## [7bb05ac] - 2026-12-18 21:41:46 IST
 
 - **Progression**: `2eb6a8e` --> `aaed1de` --> `7bb05ac`
