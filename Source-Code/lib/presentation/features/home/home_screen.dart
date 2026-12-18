@@ -1,26 +1,91 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_strings.dart';
-import 'widgets/recent_activity_list.dart';
-import 'widgets/stat_card.dart';
+import '../../../models/civic_status.dart';
+import '../../../providers/app_state_controller.dart';
+import 'widgets/closing_soon_surveys.dart';
+import 'widgets/community_welcome_header.dart';
+import 'widgets/participation_stats.dart';
+import 'widgets/quick_actions.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appName)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: const <Widget>[
-          StatCard(title: 'Surveys', value: '0'),
-          StatCard(title: 'Responses', value: '0'),
-          StatCard(title: 'Pending sync', value: '0'),
-          SizedBox(height: 16),
-          RecentActivityList(),
-        ],
-      ),
+    final controller = AppStateScope.of(context);
+
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        if (controller.isLoading && controller.surveys.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final activeSurveys = controller.surveys
+            .where(
+              (survey) =>
+                  survey.status == CivicStatus.active ||
+                  survey.status == CivicStatus.closingSoon,
+            )
+            .length;
+        final openActionItems = controller.coordinationTasks
+            .where(
+              (task) =>
+                  task.status != CivicStatus.resolved &&
+                  task.status != CivicStatus.closed,
+            )
+            .length;
+        final pinnedAnnouncements = controller.announcements
+            .where((announcement) => announcement.isPinned)
+            .toList();
+        final closingSoonSurveys = controller.surveys
+            .where((survey) => survey.status == CivicStatus.closingSoon)
+            .toList();
+
+        return RefreshIndicator(
+          onRefresh: controller.refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            children: <Widget>[
+              if (controller.hasError)
+                Card(
+                  child: ListTile(
+                    title: Text(controller.errorMessage ?? 'Error'),
+                    trailing: TextButton(
+                      onPressed: controller.refresh,
+                      child: const Text(AppStrings.retry),
+                    ),
+                  ),
+                ),
+              CommunityWelcomeHeader(
+                communityName: controller.preferences.communityName,
+              ),
+              const SizedBox(height: 20),
+              ParticipationStats(
+                activeSurveys: activeSurveys,
+                responses: controller.responses.length,
+                openActionItems: openActionItems,
+              ),
+              const SizedBox(height: 24),
+              QuickActions(
+                onTakeSurvey: () => controller.selectDestination(1),
+                onPostUpdate: () => controller.selectDestination(2),
+                onSubmitFeedback: () => controller.selectDestination(2),
+              ),
+              const SizedBox(height: 24),
+              PinnedAnnouncements(announcements: pinnedAnnouncements),
+              const SizedBox(height: 24),
+              ClosingSoonSurveys(
+                surveys: closingSoonSurveys,
+                onOpen: (_) => controller.selectDestination(1),
+              ),
+              const SizedBox(height: 32),
+            ],
+          ),
+        );
+      },
     );
   }
 }

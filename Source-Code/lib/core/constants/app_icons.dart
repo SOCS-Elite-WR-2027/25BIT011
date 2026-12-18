@@ -7,6 +7,11 @@ abstract final class AppIcons {
   static const IconData track = Icons.track_changes_outlined;
   static const IconData responses = Icons.fact_check_outlined;
   static const IconData settings = Icons.settings_outlined;
+  static const IconData announcement = Icons.campaign_outlined;
+  static const IconData takeSurvey = Icons.assignment_turned_in_outlined;
+  static const IconData postUpdate = Icons.add_comment_outlined;
+  static const IconData submitFeedback = Icons.rate_review_outlined;
+  static const IconData actionItems = Icons.checklist_outlined;
   static const IconData add = Icons.add_rounded;
   static const IconData sync = Icons.sync_rounded;
   static const IconData darkMode = Icons.dark_mode_outlined;
