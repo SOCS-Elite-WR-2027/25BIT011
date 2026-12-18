@@ -1,0 +1,3 @@
+class ResponseDao {
+  const ResponseDao();
+}

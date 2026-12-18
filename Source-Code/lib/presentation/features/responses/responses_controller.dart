@@ -1,0 +1,3 @@
+class ResponsesController {
+  const ResponsesController();
+}

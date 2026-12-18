@@ -1,0 +1,3 @@
+class ActivityDao {
+  const ActivityDao();
+}

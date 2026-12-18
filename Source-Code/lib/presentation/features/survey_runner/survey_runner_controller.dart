@@ -1,0 +1,3 @@
+class SurveyRunnerController {
+  const SurveyRunnerController();
+}

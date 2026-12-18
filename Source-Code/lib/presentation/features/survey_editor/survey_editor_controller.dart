@@ -1,0 +1,3 @@
+class SurveyEditorController {
+  const SurveyEditorController();
+}

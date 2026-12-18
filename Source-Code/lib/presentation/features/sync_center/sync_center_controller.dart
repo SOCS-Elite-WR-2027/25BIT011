@@ -1,0 +1,3 @@
+class SyncCenterController {
+  const SyncCenterController();
+}

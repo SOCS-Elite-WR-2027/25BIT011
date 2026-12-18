@@ -1,0 +1,3 @@
+class SurveyDao {
+  const SurveyDao();
+}
