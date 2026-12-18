@@ -1,24 +1,8 @@
 import 'package:flutter/material.dart';
 
-enum CivicStatus {
-  active,
-  closingSoon,
-  closed,
-  planned,
-  inProgress,
-  resolved,
-}
+import '../../models/civic_status.dart';
 
-extension CivicStatusX on CivicStatus {
-  String get label => switch (this) {
-        CivicStatus.active => 'Active',
-        CivicStatus.closingSoon => 'Closing Soon',
-        CivicStatus.closed => 'Closed',
-        CivicStatus.planned => 'Planned',
-        CivicStatus.inProgress => 'In Progress',
-        CivicStatus.resolved => 'Resolved',
-      };
-}
+export '../../models/civic_status.dart';
 
 abstract final class AppThemeTokens {
   static const Color civicBlue = Color(0xFF145A7A);

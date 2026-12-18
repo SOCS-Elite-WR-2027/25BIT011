@@ -1,1 +1,1 @@
-export '../domain/entities/question.dart';
+export 'survey_question.dart';
