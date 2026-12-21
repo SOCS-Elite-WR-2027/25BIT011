@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_icons.dart';
 import '../core/constants/app_strings.dart';
 import '../presentation/features/announcements/announcements_screen.dart';
+import '../presentation/features/activity/my_activity_screen.dart';
+import '../presentation/features/search/global_search_delegate.dart';
+import '../presentation/features/survey_take/survey_take_screen.dart';
 import '../presentation/navigation/bottom_nav_item.dart';
 import '../providers/app_state_controller.dart';
 import 'feedback_screen.dart';
@@ -54,6 +57,11 @@ class AppShell extends StatelessWidget {
                 title: const Text(AppStrings.appName),
                 actions: <Widget>[
                   IconButton(
+                    tooltip: AppStrings.search,
+                    icon: const Icon(AppIcons.search),
+                    onPressed: () => _openSearch(context, controller),
+                  ),
+                  IconButton(
                     tooltip: AppStrings.announcements,
                     icon: const Icon(AppIcons.announcement),
                     onPressed: () async {
@@ -69,6 +77,60 @@ class AppShell extends StatelessWidget {
                     },
                   ),
                 ],
+              ),
+              drawer: Drawer(
+                child: SafeArea(
+                  child: ListView(
+                    children: <Widget>[
+                      const DrawerHeader(
+                        child: Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Text(AppStrings.appName),
+                        ),
+                      ),
+                      ListTile(
+                        leading: const Icon(AppIcons.activity),
+                        title: const Text(AppStrings.myActivity),
+                        onTap: () async {
+                          Navigator.of(context).pop();
+                          await Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => AppStateScope(
+                                controller: controller,
+                                child: const MyActivityScreen(),
+                              ),
+                            ),
+                          );
+                          await controller.refresh();
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(AppIcons.search),
+                        title: const Text(AppStrings.globalSearch),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _openSearch(context, controller);
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(AppIcons.announcement),
+                        title: const Text(AppStrings.announcements),
+                        onTap: () async {
+                          Navigator.of(context).pop();
+                          await Navigator.of(context).push<void>(
+                            MaterialPageRoute<void>(
+                              builder: (_) => AppStateScope(
+                                controller: controller,
+                                child: const AnnouncementsScreen(),
+                              ),
+                            ),
+                          );
+                          await controller.refresh();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
               ),
               body: Column(
                 children: <Widget>[
@@ -122,4 +184,44 @@ class AppShell extends StatelessWidget {
       },
     );
   }
-}
+
+  static Future<void> _openSearch(
+    BuildContext context,
+    AppStateController controller,
+  ) async {
+    final hit = await showSearch<SearchHit?>(
+      context: context,
+      delegate: GlobalSearchDelegate(controller),
+    );
+    if (hit == null || !context.mounted) return;
+    switch (hit.kind) {
+      case SearchKind.survey:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => AppStateScope(
+              controller: controller,
+              child: SurveyTakeScreen(surveyId: hit.id),
+            ),
+          ),
+        );
+        await controller.refresh();
+        return;
+      case SearchKind.announcement:
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => AppStateScope(
+              controller: controller,
+              child: const AnnouncementsScreen(),
+            ),
+          ),
+        );
+        await controller.refresh();
+        return;
+      case SearchKind.feedback:
+        controller.selectDestination(2);
+        return;
+      case SearchKind.task:
+        controller.selectDestination(3);
+        return;
+    }
+  }}

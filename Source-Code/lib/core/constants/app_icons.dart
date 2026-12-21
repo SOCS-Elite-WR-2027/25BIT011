@@ -33,6 +33,9 @@ abstract final class AppIcons {
   static const IconData assign = Icons.person_outline_rounded;
   static const IconData calendar = Icons.event_outlined;
   static const IconData advance = Icons.arrow_forward_rounded;
+  static const IconData search = Icons.search_rounded;
+  static const IconData activity = Icons.history_rounded;
+  static const IconData menu = Icons.menu_rounded;
   static const IconData sync = Icons.sync_rounded;
   static const IconData darkMode = Icons.dark_mode_outlined;
 }
