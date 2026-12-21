@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7783c3f] - 2026-12-21 12:37:27 IST
+
+- **Progression**: `e0c56d5` --> `8ddc1d1` --> `7783c3f`
+- **Old Commit Hash**: `e0c56d5` (changelog commit: `8ddc1d1`)
+- **New Commit Hash**: `7783c3f`
+- **Timestamp (IST)**: `2026-12-21 12:37:27 IST`
+- **Commit Message**: `fix(track): hide task management actions in resident mode`
+
+### Progression Summary
+Hid coordination task add/edit actions in Track when organizer mode is off.
+Kept task status advancement available while restricting management actions to organizer view.
+Static checks passed (DART_FILES 229, BROKEN_RELATIVE_PATHS 0); Flutter/Dart tests unavailable.
+
+### Keylogger Report
+Latest keylog (setup/keylogger/Windows/logs/2026-12-18__14-02-54.log, 2026-12-18 14:19:29, 3277 bytes) predates this follow-up fix.
+It records earlier setup prompts only and contains no keystrokes for this Track role-gating change.
+PROMPT.md in the keylog shows a Visual Studio Code window from that earlier period; no contradiction with the staged fix.
+No primary commit hash is present in this keylog because it predates this commit.
+
+---
+
 ## [e0c56d5] - 2026-12-21 12:32:33 IST
 
 - **Progression**: `55715a8` --> `08a61e9` --> `e0c56d5`
