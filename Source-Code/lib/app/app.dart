@@ -24,13 +24,28 @@ class SurveyRaApp extends StatelessWidget {
         child: ValueListenableBuilder<ThemeModeSetting>(
           valueListenable: themeController,
           builder: (context, setting, _) {
-            return MaterialApp(
-              title: 'SurveyRa',
-              theme: AppTheme.light(),
-              darkTheme: AppTheme.dark(),
-              themeMode: setting.themeMode,
-              home: const AppShell(),
-              debugShowCheckedModeBanner: false,
+            return ListenableBuilder(
+              listenable: stateController,
+              builder: (context, _) {
+                final textScale = stateController.preferences.textScale;
+                return MaterialApp(
+                  title: 'SurveyRa',
+                  theme: AppTheme.light(),
+                  darkTheme: AppTheme.dark(),
+                  themeMode: setting.themeMode,
+                  home: const AppShell(),
+                  debugShowCheckedModeBanner: false,
+                  builder: (context, child) {
+                    final media = MediaQuery.of(context);
+                    return MediaQuery(
+                      data: media.copyWith(
+                        textScaler: TextScaler.linear(textScale),
+                      ),
+                      child: child ?? const SizedBox.shrink(),
+                    );
+                  },
+                );
+              },
             );
           },
         ),

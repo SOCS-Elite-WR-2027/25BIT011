@@ -40,13 +40,16 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
         ];
         final filtered = _filtered(controller.announcements);
 
+        final canManage = controller.preferences.organizerMode;
         return Scaffold(
           appBar: AppBar(title: const Text(AppStrings.announcements)),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => _compose(context, controller),
-            icon: const Icon(Icons.add_comment_outlined),
-            label: const Text(AppStrings.postAnnouncement),
-          ),
+          floatingActionButton: canManage
+              ? FloatingActionButton.extended(
+                  onPressed: () => _compose(context, controller),
+                  icon: const Icon(Icons.add_comment_outlined),
+                  label: const Text(AppStrings.postAnnouncement),
+                )
+              : null,
           body: Column(
             children: <Widget>[
               Padding(

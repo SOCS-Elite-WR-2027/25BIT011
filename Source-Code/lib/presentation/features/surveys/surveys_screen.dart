@@ -80,12 +80,15 @@ class _SurveysScreenState extends State<SurveysScreen>
             .map((bookmark) => bookmark.itemId)
             .toSet();
 
+        final canManage = controller.preferences.organizerMode;
         return Scaffold(
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => _openBuilder(context, controller),
-            icon: const Icon(AppIcons.add),
-            label: const Text(AppStrings.createSurvey),
-          ),
+          floatingActionButton: canManage
+              ? FloatingActionButton.extended(
+                  onPressed: () => _openBuilder(context, controller),
+                  icon: const Icon(AppIcons.add),
+                  label: const Text(AppStrings.createSurvey),
+                )
+              : null,
           body: Column(
             children: <Widget>[
               SurveyFilterBar(
@@ -105,8 +108,9 @@ class _SurveysScreenState extends State<SurveysScreen>
                       _toggleBookmark(controller, survey),
                   onOpenSurvey: (survey) =>
                       _openSurvey(context, controller, survey),
-                  onEditSurvey: (survey) =>
-                      _openBuilder(context, controller, survey: survey),
+                  onEditSurvey: canManage
+                      ? (survey) => _openBuilder(context, controller, survey: survey)
+                      : null,
                   onViewResults: (survey) =>
                       _openResults(context, controller, survey),
                 ),

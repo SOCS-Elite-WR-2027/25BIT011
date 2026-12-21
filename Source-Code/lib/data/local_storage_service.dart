@@ -196,6 +196,61 @@ class LocalStorageService {
     await seedIfEmpty();
   }
 
+  Future<String> exportBackupJson() async {
+    final data = <String, dynamic>{
+      'version': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'surveys': (await readSurveys()).map((e) => e.toJson()).toList(),
+      'responses': (await readResponses()).map((e) => e.toJson()).toList(),
+      'drafts': (await readDrafts()).map((e) => e.toJson()).toList(),
+      'announcements': (await readAnnouncements()).map((e) => e.toJson()).toList(),
+      'feedback': (await readFeedback()).map((e) => e.toJson()).toList(),
+      'coordinationTasks': (await readCoordinationTasks()).map((e) => e.toJson()).toList(),
+      'bookmarks': (await readBookmarks()).map((e) => e.toJson()).toList(),
+      'preferences': (await readPreferences()).toJson(),
+    };
+    return const JsonEncoder.withIndent('  ').convert(data);
+  }
+
+  Future<void> importBackupJson(String raw) async {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Backup must be a JSON object.');
+    }
+    Future<void> writeList<T>(String key, Object? value, Map<String, dynamic> Function(T) toJson) async {
+      final list = (value as List<dynamic>? ?? <dynamic>[])
+          .cast<Map<String, dynamic>>()
+          .toList();
+      await _preferences.setString(key, jsonEncode(list));
+    }
+
+    await clearAll();
+    if (decoded['surveys'] != null) {
+      await _preferences.setString(surveysKey, jsonEncode(decoded['surveys']));
+    }
+    if (decoded['responses'] != null) {
+      await _preferences.setString(responsesKey, jsonEncode(decoded['responses']));
+    }
+    if (decoded['drafts'] != null) {
+      await _preferences.setString(draftsKey, jsonEncode(decoded['drafts']));
+    }
+    if (decoded['announcements'] != null) {
+      await _preferences.setString(announcementsKey, jsonEncode(decoded['announcements']));
+    }
+    if (decoded['feedback'] != null) {
+      await _preferences.setString(feedbackKey, jsonEncode(decoded['feedback']));
+    }
+    if (decoded['coordinationTasks'] != null) {
+      await _preferences.setString(tasksKey, jsonEncode(decoded['coordinationTasks']));
+    }
+    if (decoded['bookmarks'] != null) {
+      await _preferences.setString(bookmarksKey, jsonEncode(decoded['bookmarks']));
+    }
+    if (decoded['preferences'] is Map<String, dynamic>) {
+      await _preferences.setString(preferencesKey, jsonEncode(decoded['preferences']));
+    }
+  }
+
   Future<void> clearAll() async {
     for (final key in storageKeys) {
       await _preferences.remove(key);

@@ -160,6 +160,10 @@ class AppStateController extends ChangeNotifier {
 
   Future<void> reset() => _mutate(_storage.resetToSeed);
 
+  Future<String> exportBackupJson() => _storage.exportBackupJson();
+
+  Future<void> importBackupJson(String raw) => _mutate(() => _storage.importBackupJson(raw));
+
   Future<void> _mutate(Future<void> Function() mutation) async {
     _isMutating = true;
     notifyListeners();

@@ -17,7 +17,7 @@ class TaskList extends StatelessWidget {
 
   final List<CoordinationTask> tasks;
   final ValueChanged<CoordinationTask> onAdvance;
-  final ValueChanged<CoordinationTask> onEdit;
+  final ValueChanged<CoordinationTask>? onEdit;
   final String Function(CoordinationTask task) referenceLabel;
 
   @override
@@ -54,11 +54,12 @@ class TaskList extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium),
                     ),
                     StatusBadge(status: task.status),
-                    IconButton(
-                      tooltip: AppStrings.editTask,
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: () => onEdit(task),
-                    ),
+                    if (onEdit != null)
+                      IconButton(
+                        tooltip: AppStrings.editTask,
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () => onEdit!(task),
+                      ),
                   ],
                 ),
                 if (task.description.isNotEmpty) ...<Widget>[
