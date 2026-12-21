@@ -17,6 +17,8 @@ abstract final class AppIcons {
   static const IconData deadline = Icons.schedule_outlined;
   static const IconData edit = Icons.edit_outlined;
   static const IconData publish = Icons.publish_outlined;
+  static const IconData results = Icons.bar_chart_rounded;
+  static const IconData promoteTask = Icons.add_task_rounded;
   static const IconData draft = Icons.description_outlined;
   static const IconData moveUp = Icons.keyboard_arrow_up_rounded;
   static const IconData moveDown = Icons.keyboard_arrow_down_rounded;

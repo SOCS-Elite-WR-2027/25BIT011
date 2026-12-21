@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -16,6 +16,7 @@ class SurveyList extends StatelessWidget {
     required this.onToggleBookmark,
     this.onOpenSurvey,
     this.onEditSurvey,
+    this.onViewResults,
   });
 
   final List<Survey> surveys;
@@ -24,6 +25,7 @@ class SurveyList extends StatelessWidget {
   final ValueChanged<Survey> onToggleBookmark;
   final ValueChanged<Survey>? onOpenSurvey;
   final ValueChanged<Survey>? onEditSurvey;
+  final ValueChanged<Survey>? onViewResults;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,12 @@ class SurveyList extends StatelessWidget {
                 trailing: Wrap(
                   spacing: 0,
                   children: <Widget>[
+                    if (onViewResults != null)
+                      IconButton(
+                        tooltip: AppStrings.viewResults,
+                        icon: const Icon(AppIcons.results),
+                        onPressed: () => onViewResults!(survey),
+                      ),
                     if (onEditSurvey != null)
                       IconButton(
                         tooltip: AppStrings.editSurvey,

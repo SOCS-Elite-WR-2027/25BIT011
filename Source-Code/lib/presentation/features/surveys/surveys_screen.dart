@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/app_strings.dart';
@@ -6,6 +6,7 @@ import '../../../models/bookmark.dart';
 import '../../../models/survey.dart';
 import '../../../providers/app_state_controller.dart';
 import '../survey_builder/survey_builder_screen.dart';
+import '../survey_results/survey_results_screen.dart';
 import '../survey_take/survey_take_screen.dart';
 import 'surveys_controller.dart';
 import 'widgets/survey_filter_bar.dart';
@@ -106,6 +107,8 @@ class _SurveysScreenState extends State<SurveysScreen>
                       _openSurvey(context, controller, survey),
                   onEditSurvey: (survey) =>
                       _openBuilder(context, controller, survey: survey),
+                  onViewResults: (survey) =>
+                      _openResults(context, controller, survey),
                 ),
               ),
             ],
@@ -149,6 +152,22 @@ class _SurveysScreenState extends State<SurveysScreen>
     if (saved == true) {
       await controller.refresh();
     }
+  }
+
+  Future<void> _openResults(
+    BuildContext context,
+    AppStateController controller,
+    Survey survey,
+  ) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => AppStateScope(
+          controller: controller,
+          child: SurveyResultsScreen(surveyId: survey.id),
+        ),
+      ),
+    );
+    await controller.refresh();
   }
 
   Future<void> _toggleBookmark(

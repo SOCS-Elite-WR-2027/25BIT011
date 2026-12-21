@@ -78,6 +78,19 @@ abstract final class AppStrings {
       'Every question needs a prompt.';
   static const String optionsRequired =
       'Choice questions need at least two options.';
+  static const String surveyResults = 'Survey results';
+  static const String totalResponses = 'Total responses';
+  static const String completionRate = 'Completion rate';
+  static const String questionBreakdown = 'Question breakdown';
+  static const String noResponsesYet = 'No responses yet';
+  static const String averageRating = 'Average rating';
+  static const String responsesCount = 'Responses';
+  static const String searchTextResponses = 'Search text responses';
+  static const String noTextResponses = 'No text responses match.';
+  static const String promoteToTask = 'Promote to Coordination Task';
+  static const String taskCreated = 'Coordination task created.';
+  static const String taskAlreadyExists = 'Coordination task already exists.';
+  static const String viewResults = 'View results';
   static const String createSurvey = 'Create survey';
   static const String saveDraft = 'Save draft';
   static const String submit = 'Submit';
