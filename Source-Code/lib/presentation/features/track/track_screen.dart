@@ -55,7 +55,9 @@ class _TrackScreenState extends State<TrackScreen> {
                           (status) => TaskList(
                             tasks: _tasksFor(controller, status),
                             onAdvance: (task) => _advance(controller, task),
-                            onEdit: (task) => _edit(context, controller, task: task),
+                            onEdit: controller.preferences.organizerMode
+                                ? (task) => _edit(context, controller, task: task)
+                                : null,
                             referenceLabel: (task) => _referenceLabel(controller, task),
                           ),
                         )
@@ -64,11 +66,13 @@ class _TrackScreenState extends State<TrackScreen> {
                 ),
               ],
             ),
-            floatingActionButton: FloatingActionButton.extended(
-              onPressed: () => _edit(context, controller),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text(AppStrings.addTask),
-            ),
+            floatingActionButton: controller.preferences.organizerMode
+                ? FloatingActionButton.extended(
+                    onPressed: () => _edit(context, controller),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text(AppStrings.addTask),
+                  )
+                : null,
           ),
         );
       },
