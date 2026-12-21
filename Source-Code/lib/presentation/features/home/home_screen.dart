@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/utils/deadline_helper.dart';
 import '../../../models/civic_status.dart';
 import '../../../providers/app_state_controller.dart';
 import '../announcements/announcements_screen.dart';
@@ -8,6 +9,7 @@ import 'widgets/closing_soon_surveys.dart';
 import 'widgets/community_welcome_header.dart';
 import 'widgets/participation_stats.dart';
 import 'widgets/quick_actions.dart';
+import 'widgets/reminder_banner.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -58,6 +60,14 @@ class HomeScreen extends StatelessWidget {
         final closingSoonSurveys = controller.surveys
             .where((survey) => survey.status == CivicStatus.closingSoon)
             .toList();
+        final urgentUnsubmitted = controller.surveys
+            .where((survey) =>
+                DeadlineHelper.isSurveyUrgent(survey) &&
+                !controller.hasSubmittedSurvey(survey.id))
+            .toList();
+        final overdueTasks = controller.coordinationTasks
+            .where((task) => DeadlineHelper.isTaskOverdue(task))
+            .length;
 
         return RefreshIndicator(
           onRefresh: controller.refresh,
@@ -78,6 +88,15 @@ class HomeScreen extends StatelessWidget {
               CommunityWelcomeHeader(
                 communityName: controller.preferences.communityName,
               ),
+              if (controller.preferences.notificationsEnabled &&
+                  (urgentUnsubmitted.isNotEmpty || overdueTasks > 0)) ...<Widget>[
+                const SizedBox(height: 12),
+                ReminderBanner(
+                  urgentSurveys: urgentUnsubmitted,
+                  overdueTaskCount: overdueTasks,
+                  onOpenSurveys: () => controller.selectDestination(1),
+                ),
+              ],
               const SizedBox(height: 20),
               ParticipationStats(
                 activeSurveys: activeSurveys,

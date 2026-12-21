@@ -53,6 +53,16 @@ abstract final class AppStrings {
   static const String noBookmarks = 'No bookmarks yet.';
   static const String noSubmittedFeedback = 'No submitted feedback yet.';
   static const String view = 'View';
+  static const String reminderBannerTitle = 'Urgent surveys need your input';
+  static const String reminderBannerBody = 'Unsubmitted surveys closing soon.';
+  static const String overdueTasks = 'Overdue tasks';
+  static const String notifications = 'Notifications';
+  static const String deadlineReminders = 'Deadline reminders';
+  static const String deadlineRemindersSubtitle = 'Show in-app reminders for urgent surveys and overdue tasks';
+  static const String daysLeft = 'days left';
+  static const String dayLeft = '1 day left';
+  static const String overdue = 'Overdue task';
+  static const String dueToday = 'Due today';
   static const String noTasksInView = 'No tasks in this view.';
   static const String linkedSurvey = 'Linked survey';
   static const String linkedFeedback = 'Linked feedback';

@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/utils/deadline_helper.dart';
 import '../../../../models/civic_status.dart';
 import '../../../../models/coordination_task.dart';
 import '../../../../widgets/status_badge.dart';
@@ -30,9 +31,10 @@ class TaskList extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final task = tasks[index];
-        final due = task.dueDate == null
-            ? AppStrings.noDeadline
-            : MaterialLocalizations.of(context).formatMediumDate(task.dueDate!);
+        final due = DeadlineHelper.taskDueLabel(task);
+        final dueDate = task.dueDate == null
+            ? ''
+            : ' (${MaterialLocalizations.of(context).formatMediumDate(task.dueDate!)})';
         final actionLabel = switch (task.status) {
           CivicStatus.planned => AppStrings.markInProgress,
           CivicStatus.inProgress => AppStrings.markResolved,
@@ -69,7 +71,7 @@ class TaskList extends StatelessWidget {
                   runSpacing: 4,
                   children: <Widget>[
                     _Meta(icon: Icons.person_outline_rounded, label: task.assignee.isEmpty ? 'Unassigned' : task.assignee),
-                    _Meta(icon: Icons.event_outlined, label: '${AppStrings.targetDate}: $due'),
+                    _Meta(icon: Icons.event_outlined, label: '${AppStrings.targetDate}: $due$dueDate'),
                     _Meta(icon: Icons.link_rounded, label: referenceLabel(task)),
                   ],
                 ),

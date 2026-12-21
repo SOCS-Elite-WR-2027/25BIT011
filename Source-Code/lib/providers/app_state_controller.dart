@@ -57,6 +57,10 @@ class AppStateController extends ChangeNotifier {
   List<Bookmark> get bookmarks => List<Bookmark>.unmodifiable(_bookmarks);
   LocalPreferences get preferences => _preferences;
 
+  bool hasSubmittedSurvey(String surveyId) {
+    return _responses.any((response) => response.surveyId == surveyId);
+  }
+
   void selectDestination(int index) {
     if (index < 0 || index >= destinationCount || index == _selectedIndex) {
       return;
