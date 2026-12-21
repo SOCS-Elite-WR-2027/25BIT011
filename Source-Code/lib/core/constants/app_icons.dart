@@ -10,6 +10,9 @@ abstract final class AppIcons {
   static const IconData announcement = Icons.campaign_outlined;
   static const IconData takeSurvey = Icons.assignment_turned_in_outlined;
   static const IconData postUpdate = Icons.add_comment_outlined;
+  static const IconData pin = Icons.push_pin_outlined;
+  static const IconData pinFilled = Icons.push_pin;
+  static const IconData link = Icons.link_rounded;
   static const IconData submitFeedback = Icons.rate_review_outlined;
   static const IconData actionItems = Icons.checklist_outlined;
   static const IconData bookmark = Icons.bookmark_rounded;

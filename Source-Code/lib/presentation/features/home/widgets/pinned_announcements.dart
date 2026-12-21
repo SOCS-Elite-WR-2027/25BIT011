@@ -12,31 +12,27 @@ class PinnedAnnouncements extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    if (announcements.isEmpty) {
+      return const EmptyState(message: AppStrings.noPinnedAnnouncements);
+    }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(AppStrings.pinnedAnnouncements, style: textTheme.titleLarge),
-        const SizedBox(height: 8),
-        if (announcements.isEmpty)
-          const EmptyState(message: AppStrings.noPinnedAnnouncements)
-        else
-          ...announcements.map(
+      children: announcements
+          .map(
             (announcement) => Card(
               child: ListTile(
                 leading: const Icon(AppIcons.announcement),
                 title: Text(announcement.title),
                 subtitle: Text(
-                  '${announcement.category} · ${announcement.body}',
+                  '${announcement.category} ? ${announcement.body}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 isThreeLine: true,
               ),
             ),
-          ),
-      ],
+          )
+          .toList(),
     );
   }
 }

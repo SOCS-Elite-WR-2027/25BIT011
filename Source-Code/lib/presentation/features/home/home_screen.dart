@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../models/civic_status.dart';
 import '../../../providers/app_state_controller.dart';
+import '../announcements/announcements_screen.dart';
 import 'widgets/closing_soon_surveys.dart';
 import 'widgets/community_welcome_header.dart';
 import 'widgets/participation_stats.dart';
@@ -10,6 +11,21 @@ import 'widgets/quick_actions.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  Future<void> _openAnnouncements(
+    BuildContext context,
+    AppStateController controller,
+  ) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => AppStateScope(
+          controller: controller,
+          child: const AnnouncementsScreen(),
+        ),
+      ),
+    );
+    await controller.refresh();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +87,25 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 24),
               QuickActions(
                 onTakeSurvey: () => controller.selectDestination(1),
-                onPostUpdate: () => controller.selectDestination(2),
+                onPostUpdate: () => _openAnnouncements(context, controller),
                 onSubmitFeedback: () => controller.selectDestination(2),
               ),
               const SizedBox(height: 24),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      AppStrings.pinnedAnnouncements,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _openAnnouncements(context, controller),
+                    child: const Text(AppStrings.noticeBoard),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               PinnedAnnouncements(announcements: pinnedAnnouncements),
               const SizedBox(height: 24),
               ClosingSoonSurveys(

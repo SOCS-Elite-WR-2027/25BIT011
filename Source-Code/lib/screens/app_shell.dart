@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_icons.dart';
 import '../core/constants/app_strings.dart';
+import '../presentation/features/announcements/announcements_screen.dart';
 import '../presentation/navigation/bottom_nav_item.dart';
 import '../providers/app_state_controller.dart';
 import 'feedback_screen.dart';
@@ -49,7 +50,26 @@ class AppShell extends StatelessWidget {
             final useRail = constraints.maxWidth >= 1000;
 
             return Scaffold(
-              appBar: AppBar(title: const Text(AppStrings.appName)),
+              appBar: AppBar(
+                title: const Text(AppStrings.appName),
+                actions: <Widget>[
+                  IconButton(
+                    tooltip: AppStrings.announcements,
+                    icon: const Icon(AppIcons.announcement),
+                    onPressed: () async {
+                      await Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => AppStateScope(
+                            controller: controller,
+                            child: const AnnouncementsScreen(),
+                          ),
+                        ),
+                      );
+                      await controller.refresh();
+                    },
+                  ),
+                ],
+              ),
               body: Column(
                 children: <Widget>[
                   if (controller.isMutating)
