@@ -91,6 +91,8 @@ abstract final class AppStatusPalette {
         CivicStatus.planned => planned,
         CivicStatus.inProgress => inProgress,
         CivicStatus.resolved => resolved,
+        CivicStatus.open => active,
+        CivicStatus.underReview => inProgress,
       };
 }
 

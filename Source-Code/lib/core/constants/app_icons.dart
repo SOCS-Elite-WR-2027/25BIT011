@@ -14,6 +14,9 @@ abstract final class AppIcons {
   static const IconData pinFilled = Icons.push_pin;
   static const IconData link = Icons.link_rounded;
   static const IconData submitFeedback = Icons.rate_review_outlined;
+  static const IconData upvote = Icons.thumb_up_alt_outlined;
+  static const IconData comment = Icons.mode_comment_outlined;
+  static const IconData location = Icons.place_outlined;
   static const IconData actionItems = Icons.checklist_outlined;
   static const IconData bookmark = Icons.bookmark_rounded;
   static const IconData bookmarkOutline = Icons.bookmark_border_rounded;

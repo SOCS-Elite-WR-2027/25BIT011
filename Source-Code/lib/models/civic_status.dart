@@ -1,10 +1,12 @@
-enum CivicStatus {
+﻿enum CivicStatus {
   active,
   closingSoon,
   closed,
   planned,
   inProgress,
   resolved,
+  open,
+  underReview,
 }
 
 extension CivicStatusX on CivicStatus {
@@ -15,6 +17,8 @@ extension CivicStatusX on CivicStatus {
         CivicStatus.planned => 'Planned',
         CivicStatus.inProgress => 'In Progress',
         CivicStatus.resolved => 'Resolved',
+        CivicStatus.open => 'Open',
+        CivicStatus.underReview => 'Under Review',
       };
 }
 
