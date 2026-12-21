@@ -15,6 +15,12 @@ abstract final class AppIcons {
   static const IconData bookmark = Icons.bookmark_rounded;
   static const IconData bookmarkOutline = Icons.bookmark_border_rounded;
   static const IconData deadline = Icons.schedule_outlined;
+  static const IconData edit = Icons.edit_outlined;
+  static const IconData publish = Icons.publish_outlined;
+  static const IconData draft = Icons.description_outlined;
+  static const IconData moveUp = Icons.keyboard_arrow_up_rounded;
+  static const IconData moveDown = Icons.keyboard_arrow_down_rounded;
+  static const IconData delete = Icons.delete_outline;
   static const IconData add = Icons.add_rounded;
   static const IconData sync = Icons.sync_rounded;
   static const IconData darkMode = Icons.dark_mode_outlined;

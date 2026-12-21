@@ -51,6 +51,33 @@ abstract final class AppStrings {
       'This survey only accepts one response from this device.';
   static const String submissionSuccess = 'Response submitted.';
   static const String draftSaved = 'Draft saved.';
+  static const String title = 'Title';
+  static const String description = 'Description';
+  static const String category = 'Category';
+  static const String closingDate = 'Closing date';
+  static const String chooseDate = 'Choose date';
+  static const String questions = 'Questions';
+  static const String addQuestion = 'Add question';
+  static const String saveAsDraft = 'Save as Draft';
+  static const String publishSurvey = 'Publish Survey';
+  static const String singleChoice = 'Single choice';
+  static const String multiChoice = 'Multi choice';
+  static const String rating = 'Rating';
+  static const String shortText = 'Short text';
+  static const String questionPrompt = 'Question prompt';
+  static const String options = 'Options';
+  static const String addOption = 'Add option';
+  static const String required = 'Required';
+  static const String moveUp = 'Move up';
+  static const String moveDown = 'Move down';
+  static const String deleteQuestion = 'Delete question';
+  static const String editSurvey = 'Edit survey';
+  static const String titleRequired = 'A survey title is required.';
+  static const String atLeastOneQuestion = 'Add at least one question.';
+  static const String questionPromptRequired =
+      'Every question needs a prompt.';
+  static const String optionsRequired =
+      'Choice questions need at least two options.';
   static const String createSurvey = 'Create survey';
   static const String saveDraft = 'Save draft';
   static const String submit = 'Submit';

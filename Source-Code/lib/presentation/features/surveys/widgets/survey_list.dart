@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -15,6 +15,7 @@ class SurveyList extends StatelessWidget {
     required this.bookmarkedIds,
     required this.onToggleBookmark,
     this.onOpenSurvey,
+    this.onEditSurvey,
   });
 
   final List<Survey> surveys;
@@ -22,6 +23,7 @@ class SurveyList extends StatelessWidget {
   final Set<String> bookmarkedIds;
   final ValueChanged<Survey> onToggleBookmark;
   final ValueChanged<Survey>? onOpenSurvey;
+  final ValueChanged<Survey>? onEditSurvey;
 
   @override
   Widget build(BuildContext context) {
@@ -54,16 +56,27 @@ class SurveyList extends StatelessWidget {
                 ),
                 isThreeLine: true,
                 onTap: onOpenSurvey == null ? null : () => onOpenSurvey!(survey),
-                trailing: IconButton(
-                  tooltip: isBookmarked
-                      ? AppStrings.removeBookmark
-                      : AppStrings.bookmarkSurvey,
-                  icon: Icon(
-                    isBookmarked
-                        ? AppIcons.bookmark
-                        : AppIcons.bookmarkOutline,
-                  ),
-                  onPressed: () => onToggleBookmark(survey),
+                trailing: Wrap(
+                  spacing: 0,
+                  children: <Widget>[
+                    if (onEditSurvey != null)
+                      IconButton(
+                        tooltip: AppStrings.editSurvey,
+                        icon: const Icon(AppIcons.edit),
+                        onPressed: () => onEditSurvey!(survey),
+                      ),
+                    IconButton(
+                      tooltip: isBookmarked
+                          ? AppStrings.removeBookmark
+                          : AppStrings.bookmarkSurvey,
+                      icon: Icon(
+                        isBookmarked
+                            ? AppIcons.bookmark
+                            : AppIcons.bookmarkOutline,
+                      ),
+                      onPressed: () => onToggleBookmark(survey),
+                    ),
+                  ],
                 ),
               ),
               Padding(

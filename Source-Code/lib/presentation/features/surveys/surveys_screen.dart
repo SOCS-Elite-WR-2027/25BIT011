@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_icons.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../models/bookmark.dart';
 import '../../../models/survey.dart';
 import '../../../providers/app_state_controller.dart';
+import '../survey_builder/survey_builder_screen.dart';
 import '../survey_take/survey_take_screen.dart';
 import 'surveys_controller.dart';
 import 'widgets/survey_filter_bar.dart';
@@ -76,26 +79,37 @@ class _SurveysScreenState extends State<SurveysScreen>
             .map((bookmark) => bookmark.itemId)
             .toSet();
 
-        return Column(
-          children: <Widget>[
-            SurveyFilterBar(
-              searchController: _searchController,
-              onQueryChanged: (value) => setState(() => _query = value),
-              category: _category,
-              onCategoryChanged: (value) => setState(() => _category = value),
-              statusController: _statusController,
-              onStatusChanged: (_) => setState(() {}),
-            ),
-            Expanded(
-              child: SurveyList(
-                surveys: visibleSurveys,
-                responseCounts: responseCounts,
-                bookmarkedIds: bookmarkedIds,
-                onToggleBookmark: (survey) => _toggleBookmark(controller, survey),
-                onOpenSurvey: (survey) => _openSurvey(context, controller, survey),
+        return Scaffold(
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () => _openBuilder(context, controller),
+            icon: const Icon(AppIcons.add),
+            label: const Text(AppStrings.createSurvey),
+          ),
+          body: Column(
+            children: <Widget>[
+              SurveyFilterBar(
+                searchController: _searchController,
+                onQueryChanged: (value) => setState(() => _query = value),
+                category: _category,
+                onCategoryChanged: (value) => setState(() => _category = value),
+                statusController: _statusController,
+                onStatusChanged: (_) => setState(() {}),
               ),
-            ),
-          ],
+              Expanded(
+                child: SurveyList(
+                  surveys: visibleSurveys,
+                  responseCounts: responseCounts,
+                  bookmarkedIds: bookmarkedIds,
+                  onToggleBookmark: (survey) =>
+                      _toggleBookmark(controller, survey),
+                  onOpenSurvey: (survey) =>
+                      _openSurvey(context, controller, survey),
+                  onEditSurvey: (survey) =>
+                      _openBuilder(context, controller, survey: survey),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -115,6 +129,24 @@ class _SurveysScreenState extends State<SurveysScreen>
       ),
     );
     if (submitted == true) {
+      await controller.refresh();
+    }
+  }
+
+  Future<void> _openBuilder(
+    BuildContext context,
+    AppStateController controller, {
+    Survey? survey,
+  }) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => AppStateScope(
+          controller: controller,
+          child: SurveyBuilderScreen(surveyId: survey?.id),
+        ),
+      ),
+    );
+    if (saved == true) {
       await controller.refresh();
     }
   }
