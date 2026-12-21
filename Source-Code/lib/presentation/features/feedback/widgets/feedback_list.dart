@@ -4,6 +4,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../models/civic_status.dart';
 import '../../../../models/feedback_item.dart';
 import '../../../../widgets/status_badge.dart';
+import '../../../common/widgets/empty_state.dart';
 
 class FeedbackList extends StatelessWidget {
   const FeedbackList({
@@ -20,7 +21,7 @@ class FeedbackList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const Center(child: Text(AppStrings.noFeedbackYet));
+      return const EmptyState(message: AppStrings.noFeedbackYet, icon: Icons.forum_outlined);
     }
     return ListView.separated(
       padding: const EdgeInsets.all(16),

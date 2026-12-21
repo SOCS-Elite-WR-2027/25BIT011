@@ -2,6 +2,7 @@
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../models/announcement.dart';
+import '../../../common/widgets/empty_state.dart';
 
 class AnnouncementList extends StatelessWidget {
   const AnnouncementList({
@@ -18,7 +19,7 @@ class AnnouncementList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (announcements.isEmpty) {
-      return const Center(child: Text(AppStrings.noAnnouncementsMatch));
+      return const EmptyState(message: AppStrings.noAnnouncementsMatch, icon: Icons.campaign_outlined);
     }
 
     return ListView.separated(

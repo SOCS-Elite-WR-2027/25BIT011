@@ -52,7 +52,7 @@ class SurveyList extends StatelessWidget {
               ListTile(
                 title: Text(survey.title),
                 subtitle: Text(
-                  '${survey.category} · ${survey.description}',
+                  '${survey.category} ? ${survey.description}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),

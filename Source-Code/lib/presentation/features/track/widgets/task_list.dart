@@ -5,6 +5,7 @@ import '../../../../core/utils/deadline_helper.dart';
 import '../../../../models/civic_status.dart';
 import '../../../../models/coordination_task.dart';
 import '../../../../widgets/status_badge.dart';
+import '../../../common/widgets/empty_state.dart';
 
 class TaskList extends StatelessWidget {
   const TaskList({
@@ -23,7 +24,7 @@ class TaskList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tasks.isEmpty) {
-      return const Center(child: Text(AppStrings.noTasksInView));
+      return const EmptyState(message: AppStrings.noTasksInView, icon: Icons.task_alt_outlined);
     }
     return ListView.separated(
       padding: const EdgeInsets.all(16),
