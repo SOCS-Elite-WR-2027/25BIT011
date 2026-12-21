@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3d49e98] - 2026-12-21 09:58:34 IST
+
+- **Progression**: `abf5c21` --> `a3acaa3` --> `3d49e98`
+- **Old Commit Hash**: `abf5c21` (changelog commit: `a3acaa3`)
+- **New Commit Hash**: `3d49e98`
+- **Timestamp (IST)**: `2026-12-21 09:58:34 IST`
+- **Commit Message**: `feat(survey-builder): implement phase 11 survey creation and editing`
+
+### Progression Summary
+Implemented SurveyBuilderScreen for create/edit with title, description, category, and closing-date picker.
+Added dynamic question management (add/edit/reorder/delete/type/required/options) plus Save as Draft and Publish Survey actions.
+Saved drafts locally as planned surveys and wired surveys list create/edit to reopen and update them.
+Static checks passed (DART_FILES 201, BROKEN_RELATIVE_PATHS 0); Flutter/Dart tests and screenshot capture remain unavailable.
+
+### Keylogger Report
+Latest keylog (setup/keylogger/Windows/logs/2026-12-18__14-02-54.log, 2026-12-18 14:19:29, 3277 bytes) predates Phase 11 work.
+It records earlier repo/setup prompts, not survey builder coding or this commit.
+PROMPT.md shows a Visual Studio Code window entry from the same period; no keystrokes contradict the staged builder changes.
+No primary commit hash is present in this keylog because it predates the commit.
+
+---
+
 ## [abf5c21] - 2026-12-18 21:53:55 IST
 
 - **Progression**: `53da362` --> `f0dc4bb` --> `abf5c21`
