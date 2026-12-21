@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e0c56d5] - 2026-12-21 12:32:33 IST
+
+- **Progression**: `55715a8` --> `08a61e9` --> `e0c56d5`
+- **Old Commit Hash**: `55715a8` (changelog commit: `08a61e9`)
+- **New Commit Hash**: `e0c56d5`
+- **Timestamp (IST)**: `2026-12-21 12:32:33 IST`
+- **Commit Message**: `feat(settings): implement phase 18 accessibility and backup restore`
+
+### Progression Summary
+Rebuilt Settings with theme selector, organizer/resident mode toggle, comfort text-size toggle, and reset-to-demo confirmation.
+Added JSON backup export/import via copy-paste dialog and local storage/controller backup methods.
+Applied app-wide text scaling and gated organizer actions in surveys/announcements; static checks passed (DART_FILES 229, BROKEN_RELATIVE_PATHS 0); Flutter/Dart tests unavailable.
+
+### Keylogger Report
+Latest keylog (setup/keylogger/Windows/logs/2026-12-18__14-02-54.log, 2026-12-18 14:19:29, 3277 bytes) predates Phase 18 implementation.
+It records earlier setup prompts only and contains no keystrokes for settings/backup/accessibility coding.
+PROMPT.md in the keylog shows a Visual Studio Code window from that earlier period; no contradiction with staged Phase 18 files.
+No primary commit hash is present in this keylog because it predates this commit.
+
+---
+
 ## [55715a8] - 2026-12-21 10:57:32 IST
 
 - **Progression**: `62384c8` --> `63a93f0` --> `55715a8`
