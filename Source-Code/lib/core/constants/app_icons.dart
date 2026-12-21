@@ -30,6 +30,9 @@ abstract final class AppIcons {
   static const IconData moveDown = Icons.keyboard_arrow_down_rounded;
   static const IconData delete = Icons.delete_outline;
   static const IconData add = Icons.add_rounded;
+  static const IconData assign = Icons.person_outline_rounded;
+  static const IconData calendar = Icons.event_outlined;
+  static const IconData advance = Icons.arrow_forward_rounded;
   static const IconData sync = Icons.sync_rounded;
   static const IconData darkMode = Icons.dark_mode_outlined;
 }
