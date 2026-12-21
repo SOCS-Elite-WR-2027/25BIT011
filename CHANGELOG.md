@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [55715a8] - 2026-12-21 10:57:32 IST
+
+- **Progression**: `62384c8` --> `63a93f0` --> `55715a8`
+- **Old Commit Hash**: `62384c8` (changelog commit: `63a93f0`)
+- **New Commit Hash**: `55715a8`
+- **Timestamp (IST)**: `2026-12-21 10:57:32 IST`
+- **Commit Message**: `feat(reminders): implement phase 17 deadline alerts and reminders`
+
+### Progression Summary
+Added DeadlineHelper for survey closing labels and overdue-task detection.
+Added home reminder banner for unsubmitted urgent surveys and overdue task counts, gated by notification preference.
+Added settings notification toggle persisted in local preferences and wired due labels into survey/track views.
+Static checks passed (DART_FILES 227, BROKEN_RELATIVE_PATHS 0); Flutter/Dart tests unavailable.
+
+### Keylogger Report
+Latest keylog (setup/keylogger/Windows/logs/2026-12-18__14-02-54.log, 2026-12-18 14:19:29, 3277 bytes) predates Phase 17 implementation.
+It records earlier setup prompts only and contains no keystrokes for deadline/reminder coding.
+PROMPT.md in the keylog shows a Visual Studio Code window from that earlier period; no contradiction with staged Phase 17 files.
+No primary commit hash is present in this keylog because it predates this commit.
+
+---
+
 ## [62384c8] - 2026-12-21 10:48:55 IST
 
 - **Progression**: `12b45a2` --> `000626a` --> `62384c8`
