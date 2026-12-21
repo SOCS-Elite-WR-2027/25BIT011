@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a7cd1d3] - 2026-12-21 10:21:24 IST
+
+- **Progression**: `e45500c` --> `67c477a` --> `a7cd1d3`
+- **Old Commit Hash**: `e45500c` (changelog commit: `67c477a`)
+- **New Commit Hash**: `a7cd1d3`
+- **Timestamp (IST)**: `2026-12-21 10:21:24 IST`
+- **Commit Message**: `feat(announcements): implement phase 13 announcement management`
+
+### Progression Summary
+Built AnnouncementsScreen with search, category/pinned filters, pinned-first ordering, and pin toggles.
+Added announcement composer sheet for title/body/author/category/pin and related-survey linking.
+Wired notice board access from Home and AppShell top bar; added widget test and static checks passed (DART_FILES 212, BROKEN_RELATIVE_PATHS 0).
+Flutter/Dart tests and real screenshot capture remain unavailable in this environment.
+
+### Keylogger Report
+Latest keylog (setup/keylogger/Windows/logs/2026-12-18__14-02-54.log, 2026-12-18 14:19:29, 3277 bytes) predates Phase 13 implementation.
+It captures earlier repo/setup prompts only and contains no keystrokes for announcement screen/composer work.
+PROMPT.md in the keylog shows a Visual Studio Code window entry from that earlier period; no contradiction with staged Phase 13 files.
+No primary commit hash is present in this keylog because it predates this commit.
+
+---
+
 ## [e45500c] - 2026-12-21 10:06:38 IST
 
 - **Progression**: `3d49e98` --> `16ed39f` --> `e45500c`
