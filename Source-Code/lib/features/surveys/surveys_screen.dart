@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_heading.dart';
+import '../../core/widgets/surveyra_card.dart';
 
 class SurveysScreen extends StatelessWidget {
   const SurveysScreen({super.key});
@@ -16,12 +17,11 @@ class SurveysScreen extends StatelessWidget {
           subtitle: 'Questions and conversations from your neighborhood.',
         ),
         SizedBox(height: 24),
-        Card(
+        SurveyraCard(
           child: EmptyState(
             icon: Icons.ballot_outlined,
             title: 'No surveys yet',
-            message:
-                'Neighborhood surveys you create or take will be collected here.',
+            message: 'Neighborhood surveys you create or take will be collected here.',
           ),
         ),
       ],

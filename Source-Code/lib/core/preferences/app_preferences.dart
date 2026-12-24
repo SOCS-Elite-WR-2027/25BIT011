@@ -10,7 +10,7 @@ abstract interface class AppPreferences {
 
 class SharedAppPreferences implements AppPreferences {
   SharedAppPreferences({SharedPreferencesAsync? storage})
-      : _storage = storage ?? SharedPreferencesAsync();
+    : _storage = storage ?? SharedPreferencesAsync();
 
   static const _onboardingKey = 'surveyra.onboardingComplete';
   static const _themeModeKey = 'surveyra.themeMode';

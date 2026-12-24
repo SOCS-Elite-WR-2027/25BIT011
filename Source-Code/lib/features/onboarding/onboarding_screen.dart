@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/surveyra_button.dart';
+
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onComplete});
 
@@ -17,20 +19,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingPageData(
       icon: Icons.forum_outlined,
       title: 'Every voice matters',
-      description:
-          'Bring neighbors into the conversation and make it easy for everyone to take part.',
+      description: 'Bring neighbors into the conversation and make it easy for everyone to take part.',
     ),
     _OnboardingPageData(
       icon: Icons.fact_check_outlined,
       title: 'Ask with clarity',
-      description:
-          'Create focused surveys with clear questions, useful choices, and room for ideas.',
+      description: 'Create focused surveys with clear questions, useful choices, and room for ideas.',
     ),
     _OnboardingPageData(
       icon: Icons.insights_outlined,
       title: 'Decide together',
-      description:
-          'Keep responses and results in one place so your community can learn and move forward.',
+      description: 'Keep responses and results in one place so your community can learn and move forward.',
     ),
   ];
 
@@ -69,14 +68,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const SizedBox(width: 9),
                       Text(
                         'Surveyra',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const Spacer(),
-                      TextButton(
+                      SurveyraButton(
+                        style: SurveyraButtonStyle.text,
+                        label: 'Skip',
                         onPressed: widget.onComplete,
-                        child: const Text('Skip'),
                       ),
                     ],
                   ),
@@ -117,24 +116,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Row(
                     children: [
                       if (_currentPage > 0)
-                        OutlinedButton.icon(
+                        SurveyraButton(
+                          style: SurveyraButtonStyle.outlined,
+                          label: 'Back',
+                          icon: Icons.arrow_back_rounded,
                           onPressed: () => _showPage(_currentPage - 1),
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          label: const Text('Back'),
                         )
                       else
                         const SizedBox(width: 88),
                       const Spacer(),
-                      FilledButton.icon(
+                      SurveyraButton(
+                        label: _isLastPage ? 'Get started' : 'Next',
+                        icon: Icons.arrow_forward_rounded,
                         onPressed: _isLastPage
                             ? widget.onComplete
                             : () => _showPage(_currentPage + 1),
-                        icon: Icon(
-                          _isLastPage
-                              ? Icons.arrow_forward_rounded
-                              : Icons.arrow_forward_rounded,
-                        ),
-                        label: Text(_isLastPage ? 'Get started' : 'Next'),
                       ),
                     ],
                   ),
@@ -187,10 +183,8 @@ class _OnboardingPage extends StatelessWidget {
           Text(
             data.title,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
-                ),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
           ),
           const SizedBox(height: 14),
           ConstrainedBox(
@@ -198,10 +192,8 @@ class _OnboardingPage extends StatelessWidget {
             child: Text(
               data.description,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.5,
-                  ),
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
             ),
           ),
         ],

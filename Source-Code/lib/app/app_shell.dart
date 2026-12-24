@@ -45,15 +45,23 @@ class _AppShellState extends State<AppShell> {
     ),
   ];
 
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
   Widget _currentPage() {
     return switch (_selectedIndex) {
-      0 => const DashboardScreen(),
+      0 => DashboardScreen(
+        onOpenSurveys: () => _selectTab(1),
+        onOpenHistory: () => _selectTab(2),
+        onOpenSettings: () => _selectTab(3),
+      ),
       1 => const SurveysScreen(),
       2 => const HistoryScreen(),
       _ => SettingsScreen(
-          themeMode: widget.themeMode,
-          onThemeModeChanged: widget.onThemeModeChanged,
-        ),
+        themeMode: widget.themeMode,
+        onThemeModeChanged: widget.onThemeModeChanged,
+      ),
     };
   }
 
@@ -72,9 +80,7 @@ class _AppShellState extends State<AppShell> {
                         selectedIndex: _selectedIndex,
                         groupAlignment: -0.65,
                         labelType: NavigationRailLabelType.all,
-                        onDestinationSelected: (index) {
-                          setState(() => _selectedIndex = index);
-                        },
+                        onDestinationSelected: _selectTab,
                         destinations: [
                           for (final destination in _destinations)
                             NavigationRailDestination(
@@ -103,9 +109,7 @@ class _AppShellState extends State<AppShell> {
               : NavigationBar(
                   selectedIndex: _selectedIndex,
                   labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                  onDestinationSelected: (index) {
-                    setState(() => _selectedIndex = index);
-                  },
+                  onDestinationSelected: _selectTab,
                   destinations: [
                     for (final destination in _destinations)
                       NavigationDestination(

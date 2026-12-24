@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/preferences/app_preferences.dart';
+import '../core/widgets/surveyra_button.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
 import 'app_shell.dart';
@@ -36,8 +37,8 @@ class _SurveyraAppState extends State<SurveyraApp> {
     });
 
     try {
-      final hasCompletedOnboarding =
-          await _preferences.hasCompletedOnboarding();
+      final hasCompletedOnboarding = await _preferences
+          .hasCompletedOnboarding();
       final themeMode = await _preferences.readThemeMode();
 
       if (!mounted) return;
@@ -77,13 +78,13 @@ class _SurveyraAppState extends State<SurveyraApp> {
       home: _isLoading
           ? const SplashScreen()
           : _startupFailed
-              ? _StartupErrorScreen(onRetry: _loadPreferences)
-              : _hasCompletedOnboarding
-                  ? AppShell(
-                      themeMode: _themeMode,
-                      onThemeModeChanged: _changeThemeMode,
-                    )
-                  : OnboardingScreen(onComplete: _completeOnboarding),
+          ? _StartupErrorScreen(onRetry: _loadPreferences)
+          : _hasCompletedOnboarding
+          ? AppShell(
+              themeMode: _themeMode,
+              onThemeModeChanged: _changeThemeMode,
+            )
+          : OnboardingScreen(onComplete: _completeOnboarding),
     );
   }
 }
@@ -115,10 +116,10 @@ class _StartupErrorScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
-              FilledButton.icon(
+              SurveyraButton(
+                label: 'Try again',
+                icon: Icons.refresh_rounded,
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try again'),
               ),
             ],
           ),
