@@ -1,0 +1,134 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../features/dashboard/dashboard_screen.dart';
+import '../features/history/history_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/surveys/surveys_screen.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({
+    super.key,
+    required this.themeMode,
+    required this.onThemeModeChanged,
+  });
+
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _selectedIndex = 0;
+
+  static const _destinations = [
+    _Destination(
+      label: 'Home',
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
+    ),
+    _Destination(
+      label: 'Surveys',
+      icon: Icons.ballot_outlined,
+      selectedIcon: Icons.ballot_rounded,
+    ),
+    _Destination(
+      label: 'History',
+      icon: Icons.history_outlined,
+      selectedIcon: Icons.history_rounded,
+    ),
+    _Destination(
+      label: 'Settings',
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings_rounded,
+    ),
+  ];
+
+  Widget _currentPage() {
+    return switch (_selectedIndex) {
+      0 => const DashboardScreen(),
+      1 => const SurveysScreen(),
+      2 => const HistoryScreen(),
+      _ => SettingsScreen(
+          themeMode: widget.themeMode,
+          onThemeModeChanged: widget.onThemeModeChanged,
+        ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 840;
+
+        return Scaffold(
+          body: SafeArea(
+            child: isWide
+                ? Row(
+                    children: [
+                      NavigationRail(
+                        selectedIndex: _selectedIndex,
+                        groupAlignment: -0.65,
+                        labelType: NavigationRailLabelType.all,
+                        onDestinationSelected: (index) {
+                          setState(() => _selectedIndex = index);
+                        },
+                        destinations: [
+                          for (final destination in _destinations)
+                            NavigationRailDestination(
+                              icon: Icon(destination.icon),
+                              selectedIcon: Icon(destination.selectedIcon),
+                              label: Text(destination.label),
+                            ),
+                        ],
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1180),
+                            child: _currentPage(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : _currentPage(),
+          ),
+          bottomNavigationBar: isWide
+              ? null
+              : NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  onDestinationSelected: (index) {
+                    setState(() => _selectedIndex = index);
+                  },
+                  destinations: [
+                    for (final destination in _destinations)
+                      NavigationDestination(
+                        icon: Icon(destination.icon),
+                        selectedIcon: Icon(destination.selectedIcon),
+                        label: destination.label,
+                      ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _Destination {
+  const _Destination({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+}
