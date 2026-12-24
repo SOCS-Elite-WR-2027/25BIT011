@@ -71,7 +71,7 @@ class _AppShellState extends State<AppShell> {
         store: widget.surveyStore,
         onCreateSurvey: _createSurvey,
       ),
-      2 => const HistoryScreen(),
+      2 => HistoryScreen(store: widget.surveyStore),
       _ => SettingsScreen(
         themeMode: widget.themeMode,
         onThemeModeChanged: widget.onThemeModeChanged,

@@ -13,8 +13,12 @@ class SurveyStore extends ChangeNotifier {
     : _storage = storage ?? MemorySurveyStorage();
 
   static const _storageKey = 'surveyra.surveys';
+  static const _responsesKey = 'surveyra.responses';
+  static const _progressKey = 'surveyra.surveyProgress';
   final SurveyStorage _storage;
   final List<Survey> _surveys = [];
+  final List<SurveyResponse> _responses = [];
+  final Map<String, SurveyProgress> _progress = {};
   bool _loaded = false;
 
   List<Survey> get surveys => List.unmodifiable(_surveys);
@@ -22,6 +26,8 @@ class SurveyStore extends ChangeNotifier {
   int get openSurveys => _surveys
       .where((survey) => survey.status == SurveyStatus.published)
       .length;
+  List<SurveyResponse> get responses => List.unmodifiable(_responses);
+  SurveyProgress? progressFor(String surveyId) => _progress[surveyId];
 
   Future<void> load() async {
     if (_loaded) return;
@@ -44,6 +50,29 @@ class SurveyStore extends ChangeNotifier {
         await _storage.remove(_storageKey);
       }
     }
+    await _readList<SurveyResponse>(
+      _responsesKey,
+      SurveyResponse.fromJson,
+      _responses,
+    );
+    final progressValue = await _storage.read(_progressKey);
+    if (progressValue != null && progressValue.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(progressValue) as List<dynamic>;
+        for (final item in decoded) {
+          final progress = SurveyProgress.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          );
+          _progress[progress.surveyId] = progress;
+        }
+      } on FormatException {
+        await _storage.remove(_progressKey);
+      } on TypeError {
+        await _storage.remove(_progressKey);
+      } on ArgumentError {
+        await _storage.remove(_progressKey);
+      }
+    }
     _loaded = true;
     notifyListeners();
   }
@@ -52,6 +81,66 @@ class SurveyStore extends ChangeNotifier {
     _storageKey,
     jsonEncode(_surveys.map((survey) => survey.toJson()).toList()),
   );
+
+  Future<void> _readList<T>(
+    String key,
+    T Function(Map<String, dynamic>) decode,
+    List<T> target,
+  ) async {
+    final value = await _storage.read(key);
+    if (value == null || value.isEmpty) return;
+    try {
+      final decoded = jsonDecode(value) as List<dynamic>;
+      target
+        ..clear()
+        ..addAll(
+          decoded.map((item) => decode(Map<String, dynamic>.from(item as Map))),
+        );
+    } on FormatException {
+      await _storage.remove(key);
+    } on TypeError {
+      await _storage.remove(key);
+    } on ArgumentError {
+      await _storage.remove(key);
+    }
+  }
+
+  Future<void> _persistResponses() => _storage.write(
+    _responsesKey,
+    jsonEncode(_responses.map((response) => response.toJson()).toList()),
+  );
+
+  Future<void> _persistProgress() => _storage.write(
+    _progressKey,
+    jsonEncode(_progress.values.map((progress) => progress.toJson()).toList()),
+  );
+
+  Future<void> saveProgress(SurveyProgress progress) async {
+    _progress[progress.surveyId] = progress;
+    await _persistProgress();
+    notifyListeners();
+  }
+
+  Future<void> submitResponse(
+    Survey survey,
+    Map<String, Object?> answers,
+  ) async {
+    _responses.insert(
+      0,
+      SurveyResponse(
+        id: 'response-${DateTime.now().microsecondsSinceEpoch}',
+        surveyId: survey.id,
+        surveyTitle: survey.title,
+        answers: Map.unmodifiable(answers),
+        submittedAt: DateTime.now(),
+        questions: List.unmodifiable(survey.questions),
+      ),
+    );
+    _progress.remove(survey.id);
+    await _persistResponses();
+    await _persistProgress();
+    notifyListeners();
+  }
 
   Future<void> saveDraft(Survey survey) async {
     _surveys.add(survey);

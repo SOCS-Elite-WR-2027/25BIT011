@@ -8,8 +8,10 @@ import 'data/survey_store.dart';
 import 'domain/survey.dart';
 import 'presentation/create_survey_screen.dart';
 import 'presentation/survey_preview_screen.dart';
+import 'presentation/survey_response_detail_screen.dart';
+import 'presentation/take_survey_screen.dart';
 
-class SurveysScreen extends StatelessWidget {
+class SurveysScreen extends StatefulWidget {
   const SurveysScreen({
     super.key,
     required this.store,
@@ -19,12 +21,35 @@ class SurveysScreen extends StatelessWidget {
   final VoidCallback onCreateSurvey;
 
   @override
+  State<SurveysScreen> createState() => _SurveysScreenState();
+}
+
+class _SurveysScreenState extends State<SurveysScreen> {
+  final _search = TextEditingController();
+  SurveyCategory? _category;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AnimatedBuilder(
-      animation: store,
+      animation: widget.store,
       builder: (context, child) {
-        final surveys = store.surveys;
+        final query = _search.text.trim().toLowerCase();
+        final surveys = widget.store.surveys
+            .where(
+              (survey) =>
+                  (_category == null || survey.category == _category) &&
+                  (query.isEmpty ||
+                      survey.title.toLowerCase().contains(query) ||
+                      survey.description.toLowerCase().contains(query)),
+            )
+            .toList();
         return ListView(
           padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
           children: [
@@ -38,16 +63,63 @@ class SurveysScreen extends StatelessWidget {
               child: SurveyraButton(
                 label: 'Create survey',
                 icon: Icons.add_rounded,
-                onPressed: onCreateSurvey,
+                onPressed: widget.onCreateSurvey,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
+            TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                labelText: 'Search surveys',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _search.clear();
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.clear_rounded),
+                      ),
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<SurveyCategory?>(
+              initialValue: _category,
+              decoration: const InputDecoration(
+                labelText: 'Category',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                const DropdownMenuItem<SurveyCategory?>(
+                  value: null,
+                  child: Text('All categories'),
+                ),
+                for (final category in SurveyCategory.values)
+                  DropdownMenuItem(
+                    value: category,
+                    child: Text(category.label),
+                  ),
+              ],
+              onChanged: (category) => setState(() => _category = category),
+            ),
+            const SizedBox(height: 18),
             if (surveys.isEmpty)
-              const SurveyraCard(
+              SurveyraCard(
                 child: EmptyState(
-                  icon: Icons.ballot_outlined,
-                  title: 'No surveys yet',
-                  message: 'Create a survey to begin collecting neighborhood ideas and responses.',
+                  icon: query.isEmpty && _category == null
+                      ? Icons.ballot_outlined
+                      : Icons.search_off_rounded,
+                  title: query.isEmpty && _category == null
+                      ? 'No surveys yet'
+                      : 'No matching surveys',
+                  message: query.isEmpty && _category == null
+                      ? 'Create a survey to begin collecting neighborhood ideas and responses.'
+                      : 'Try another search or category filter.',
                 ),
               )
             else
@@ -57,7 +129,7 @@ class SurveysScreen extends StatelessWidget {
                   child: SurveyraCard(
                     child: ListTile(
                       contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
+                        horizontal: 16,
                         vertical: 8,
                       ),
                       leading: CircleAvatar(
@@ -72,13 +144,33 @@ class SurveysScreen extends StatelessWidget {
                       trailing: Wrap(
                         spacing: 0,
                         children: [
+                          if (survey.status == SurveyStatus.published)
+                            IconButton(
+                              tooltip:
+                                  widget.store.progressFor(survey.id) == null
+                                  ? 'Start survey'
+                                  : 'Continue survey',
+                              onPressed: () => Navigator.of(context).push<bool>(
+                                MaterialPageRoute(
+                                  builder: (_) => TakeSurveyScreen(
+                                    survey: survey,
+                                    store: widget.store,
+                                  ),
+                                ),
+                              ),
+                              icon: Icon(
+                                widget.store.progressFor(survey.id) == null
+                                    ? Icons.play_arrow_rounded
+                                    : Icons.play_circle_outline_rounded,
+                              ),
+                            ),
                           IconButton(
                             tooltip: 'Preview survey',
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => SurveyPreviewScreen(
                                   survey: survey,
-                                  store: store,
+                                  store: widget.store,
                                 ),
                               ),
                             ),
@@ -89,7 +181,7 @@ class SurveysScreen extends StatelessWidget {
                             onPressed: () => Navigator.of(context).push<bool>(
                               MaterialPageRoute(
                                 builder: (_) => CreateSurveyScreen(
-                                  store: store,
+                                  store: widget.store,
                                   survey: survey,
                                 ),
                               ),
@@ -101,6 +193,27 @@ class SurveysScreen extends StatelessWidget {
                             onPressed: () => _confirmDelete(context, survey),
                             icon: const Icon(Icons.delete_outline_rounded),
                           ),
+                          if (widget.store.responses.any(
+                            (response) => response.surveyId == survey.id,
+                          ))
+                            IconButton(
+                              tooltip: 'Review latest response',
+                              onPressed: () {
+                                final response = widget.store.responses
+                                    .firstWhere(
+                                      (item) => item.surveyId == survey.id,
+                                    );
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => SurveyResponseDetailScreen(
+                                      response: response,
+                                      survey: survey,
+                                    ),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.fact_check_outlined),
+                            ),
                         ],
                       ),
                     ),
@@ -130,7 +243,7 @@ class SurveysScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirm == true) await store.delete(survey.id);
+    if (confirm == true) await widget.store.delete(survey.id);
   }
 
   String _statusLabel(SurveyStatus status) => switch (status) {

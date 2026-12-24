@@ -14,6 +14,8 @@ enum SurveyStatus { draft, published }
 
 enum SurveyQuestionType { singleChoice, multipleChoice, text }
 
+int _questionIdSequence = 0;
+
 extension SurveyQuestionTypeLabel on SurveyQuestionType {
   String get label => switch (this) {
     SurveyQuestionType.singleChoice => 'Single choice',
@@ -38,7 +40,7 @@ class SurveyQuestion {
     bool isRequired = true,
   }) {
     return SurveyQuestion(
-      id: 'question-${DateTime.now().microsecondsSinceEpoch}',
+      id: 'question-${DateTime.now().microsecondsSinceEpoch}-${_questionIdSequence++}',
       prompt: prompt.trim(),
       type: type,
       options: List.unmodifiable(options),
@@ -137,3 +139,69 @@ Survey surveyFromJson(Map<String, dynamic> json) => Survey(
       .map((item) => questionFromJson(Map<String, dynamic>.from(item as Map)))
       .toList(),
 );
+
+class SurveyProgress {
+  const SurveyProgress({
+    required this.surveyId,
+    required this.answers,
+    required this.currentQuestion,
+    required this.updatedAt,
+  });
+
+  final String surveyId;
+  final Map<String, Object?> answers;
+  final int currentQuestion;
+  final DateTime updatedAt;
+
+  Map<String, Object?> toJson() => {
+    'surveyId': surveyId,
+    'answers': answers,
+    'currentQuestion': currentQuestion,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory SurveyProgress.fromJson(Map<String, dynamic> json) => SurveyProgress(
+    surveyId: json['surveyId'] as String,
+    answers: Map<String, Object?>.from(json['answers'] as Map),
+    currentQuestion: json['currentQuestion'] as int? ?? 0,
+    updatedAt: DateTime.parse(json['updatedAt'] as String),
+  );
+}
+
+class SurveyResponse {
+  const SurveyResponse({
+    required this.id,
+    required this.surveyId,
+    required this.surveyTitle,
+    required this.answers,
+    required this.submittedAt,
+    this.questions = const [],
+  });
+
+  final String id;
+  final String surveyId;
+  final String surveyTitle;
+  final Map<String, Object?> answers;
+  final DateTime submittedAt;
+  final List<SurveyQuestion> questions;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'surveyId': surveyId,
+    'surveyTitle': surveyTitle,
+    'answers': answers,
+    'submittedAt': submittedAt.toIso8601String(),
+    'questions': questions.map((question) => question.toJson()).toList(),
+  };
+
+  factory SurveyResponse.fromJson(Map<String, dynamic> json) => SurveyResponse(
+    id: json['id'] as String,
+    surveyId: json['surveyId'] as String,
+    surveyTitle: json['surveyTitle'] as String,
+    answers: Map<String, Object?>.from(json['answers'] as Map),
+    submittedAt: DateTime.parse(json['submittedAt'] as String),
+    questions: (json['questions'] as List? ?? const [])
+        .map((item) => questionFromJson(Map<String, dynamic>.from(item as Map)))
+        .toList(),
+  );
+}

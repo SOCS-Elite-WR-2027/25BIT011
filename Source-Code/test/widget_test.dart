@@ -7,6 +7,8 @@ import 'package:surveyra/core/widgets/surveyra_button.dart';
 import 'package:surveyra/core/widgets/surveyra_text_field.dart';
 import 'package:surveyra/features/surveys/data/survey_store.dart';
 import 'package:surveyra/features/surveys/domain/survey.dart';
+import 'package:surveyra/features/surveys/presentation/take_survey_screen.dart';
+import 'package:surveyra/features/history/history_screen.dart';
 
 void main() {
   testWidgets('first launch completes onboarding and opens the app', (
@@ -355,6 +357,7 @@ void main() {
     await tester.pumpAndSettle();
     final questions = store.surveys.single.questions;
     expect(questions, hasLength(3));
+    expect(questions.map((question) => question.id).toSet(), hasLength(3));
     expect(questions[0].type, SurveyQuestionType.singleChoice);
     expect(questions[0].options, ['Garden', 'Play area']);
     expect(questions[0].isRequired, isTrue);
@@ -381,6 +384,16 @@ void main() {
       ],
     );
     await original.save(survey);
+    await original.saveProgress(
+      SurveyProgress(
+        surveyId: survey.id,
+        answers: {
+          survey.questions.single.id: ['Garden beds'],
+        },
+        currentQuestion: 0,
+        updatedAt: DateTime.now(),
+      ),
+    );
 
     final restored = SurveyStore.memory(storage: storage);
     await restored.load();
@@ -396,8 +409,140 @@ void main() {
       'Pathways',
     ]);
     expect(restored.surveys.single.questions.single.isRequired, isFalse);
+    expect(
+      restored.progressFor(survey.id)?.answers[survey.questions.single.id],
+      ['Garden beds'],
+    );
+    await restored.submitResponse(survey, {
+      survey.questions.single.id: ['Garden beds'],
+    });
+    final afterSubmission = SurveyStore.memory(storage: storage);
+    await afterSubmission.load();
+    expect(afterSubmission.responses, hasLength(1));
+    expect(afterSubmission.responses.single.surveyTitle, survey.title);
+    expect(afterSubmission.progressFor(survey.id), isNull);
     original.dispose();
     restored.dispose();
+    afterSubmission.dispose();
+  });
+
+  testWidgets('respondent can answer, resume and submit a survey', (
+    tester,
+  ) async {
+    final store = SurveyStore.memory();
+    final now = DateTime.now();
+    final survey = Survey(
+      id: 'published-survey',
+      title: 'Neighborhood improvements',
+      description: 'Help choose the next improvements for our area.',
+      category: SurveyCategory.community,
+      status: SurveyStatus.published,
+      createdAt: now,
+      updatedAt: now,
+      questions: [
+        SurveyQuestion.create(
+          prompt: 'Which place should improve first?',
+          type: SurveyQuestionType.singleChoice,
+          options: ['Garden', 'Play area'],
+        ),
+        SurveyQuestion.create(
+          prompt: 'What should we add?',
+          type: SurveyQuestionType.multipleChoice,
+          options: ['Benches', 'Lighting'],
+        ),
+        SurveyQuestion.create(
+          prompt: 'Any other ideas?',
+          type: SurveyQuestionType.text,
+        ),
+      ],
+    );
+    await store.save(survey);
+    addTearDown(store.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TakeSurveyScreen(survey: survey, store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    _pressFilledButton(tester, 'Next');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Answer this required question to continue.'),
+      findsOneWidget,
+    );
+    tester
+        .widget<RadioGroup<String>>(
+          find.byType(RadioGroup<String>, skipOffstage: false),
+        )
+        .onChanged('Garden');
+    await tester.pumpAndSettle();
+    _pressFilledButton(tester, 'Next');
+    await tester.pumpAndSettle();
+    expect(store.progressFor(survey.id)?.currentQuestion, 1);
+    tester
+        .widget<CheckboxListTile>(
+          find.byType(CheckboxListTile, skipOffstage: false).first,
+        )
+        .onChanged!(true);
+    await tester.pumpAndSettle();
+    _pressFilledButton(tester, 'Next');
+    await tester.pumpAndSettle();
+    expect(store.progressFor(survey.id)?.currentQuestion, 2);
+    tester
+        .widget<TextField>(find.byType(TextField, skipOffstage: false).last)
+        .onChanged!('Add a water station.');
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey('resume-survey'),
+        home: TakeSurveyScreen(survey: survey, store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      store.progressFor(survey.id)?.answers[survey.questions[0].id],
+      'Garden',
+    );
+    expect(store.progressFor(survey.id)?.answers[survey.questions[1].id], [
+      'Benches',
+    ]);
+    expect(
+      store.progressFor(survey.id)?.answers[survey.questions[2].id],
+      'Add a water station.',
+    );
+    expect(store.progressFor(survey.id)?.currentQuestion, 2);
+    expect(
+      tester
+          .widget<TextField>(find.byType(TextField, skipOffstage: false).last)
+          .controller!
+          .text,
+      'Add a water station.',
+    );
+    _pressFilledButton(tester, 'Submit');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Thank you for taking part', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(store.responses, hasLength(1));
+    expect(store.progressFor(survey.id), isNull);
+    await tester.pumpWidget(MaterialApp(home: HistoryScreen(store: store)));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Neighborhood improvements', skipOffstage: false),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.text('Neighborhood improvements', skipOffstage: false),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Add a water station.', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 }
 
@@ -407,6 +552,14 @@ void _expectBrightness(WidgetTester tester, String text, ThemeMode mode) {
       ? Brightness.dark
       : Brightness.light;
   expect(Theme.of(element).brightness, expectedBrightness);
+}
+
+void _pressFilledButton(WidgetTester tester, String label) {
+  final finder = find.ancestor(
+    of: find.text(label).last,
+    matching: find.byType(FilledButton),
+  );
+  tester.widget<FilledButton>(finder).onPressed!();
 }
 
 String? _requiredText(String? value) {
