@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app/theme/app_theme.dart';
+
 void main() {
   runApp(const SurveyraApp());
 }
@@ -12,7 +14,9 @@ class SurveyraApp extends StatelessWidget {
     return MaterialApp(
       title: 'Surveyra',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       home: const SurveyraHomePage(),
     );
   }
