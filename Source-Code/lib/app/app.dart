@@ -4,13 +4,15 @@ import '../core/preferences/app_preferences.dart';
 import '../core/widgets/surveyra_button.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
+import '../features/surveys/data/survey_store.dart';
 import 'app_shell.dart';
 import 'theme/app_theme.dart';
 
 class SurveyraApp extends StatefulWidget {
-  const SurveyraApp({super.key, this.preferences});
+  const SurveyraApp({super.key, this.preferences, this.surveyStore});
 
   final AppPreferences? preferences;
+  final SurveyStore? surveyStore;
 
   @override
   State<SurveyraApp> createState() => _SurveyraAppState();
@@ -18,6 +20,8 @@ class SurveyraApp extends StatefulWidget {
 
 class _SurveyraAppState extends State<SurveyraApp> {
   late final AppPreferences _preferences;
+  late final SurveyStore _surveyStore;
+  late final bool _ownsSurveyStore;
   bool _isLoading = true;
   bool _hasCompletedOnboarding = false;
   bool _startupFailed = false;
@@ -27,7 +31,15 @@ class _SurveyraAppState extends State<SurveyraApp> {
   void initState() {
     super.initState();
     _preferences = widget.preferences ?? SharedAppPreferences();
+    _ownsSurveyStore = widget.surveyStore == null;
+    _surveyStore = widget.surveyStore ?? SurveyStore();
     _loadPreferences();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsSurveyStore) _surveyStore.dispose();
+    super.dispose();
   }
 
   Future<void> _loadPreferences() async {
@@ -40,6 +52,7 @@ class _SurveyraAppState extends State<SurveyraApp> {
       final hasCompletedOnboarding = await _preferences
           .hasCompletedOnboarding();
       final themeMode = await _preferences.readThemeMode();
+      await _surveyStore.load();
 
       if (!mounted) return;
       setState(() {
@@ -83,6 +96,7 @@ class _SurveyraAppState extends State<SurveyraApp> {
           ? AppShell(
               themeMode: _themeMode,
               onThemeModeChanged: _changeThemeMode,
+              surveyStore: _surveyStore,
             )
           : OnboardingScreen(onComplete: _completeOnboarding),
     );

@@ -5,13 +5,17 @@ import 'package:surveyra/app/theme/app_theme.dart';
 import 'package:surveyra/core/preferences/app_preferences.dart';
 import 'package:surveyra/core/widgets/surveyra_button.dart';
 import 'package:surveyra/core/widgets/surveyra_text_field.dart';
+import 'package:surveyra/features/surveys/data/survey_store.dart';
+import 'package:surveyra/features/surveys/domain/survey.dart';
 
 void main() {
   testWidgets('first launch completes onboarding and opens the app', (
     tester,
   ) async {
     final preferences = MemoryAppPreferences();
-    await tester.pumpWidget(SurveyraApp(preferences: preferences));
+    await tester.pumpWidget(
+      SurveyraApp(preferences: preferences, surveyStore: SurveyStore.memory()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Every voice matters'), findsOneWidget);
@@ -30,7 +34,9 @@ void main() {
 
   testWidgets('theme selection is saved and applied', (tester) async {
     final preferences = MemoryAppPreferences(onboardingComplete: true);
-    await tester.pumpWidget(SurveyraApp(preferences: preferences));
+    await tester.pumpWidget(
+      SurveyraApp(preferences: preferences, surveyStore: SurveyStore.memory()),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Settings'));
@@ -47,7 +53,9 @@ void main() {
     tester,
   ) async {
     final preferences = MemoryAppPreferences(onboardingComplete: true);
-    await tester.pumpWidget(SurveyraApp(preferences: preferences));
+    await tester.pumpWidget(
+      SurveyraApp(preferences: preferences, surveyStore: SurveyStore.memory()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Total surveys'), findsOneWidget);
@@ -142,7 +150,11 @@ void main() {
         themeMode: mode,
       );
       await tester.pumpWidget(
-        SurveyraApp(key: ValueKey(mode), preferences: preferences),
+        SurveyraApp(
+          key: ValueKey(mode),
+          preferences: preferences,
+          surveyStore: SurveyStore.memory(),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -159,6 +171,233 @@ void main() {
       await tester.pumpAndSettle();
       _expectBrightness(tester, 'Appearance', mode);
     }
+  });
+
+  testWidgets('create survey validates and saves a categorized draft', (
+    tester,
+  ) async {
+    final store = SurveyStore.memory();
+    addTearDown(store.dispose);
+    await tester.pumpWidget(
+      SurveyraApp(
+        preferences: MemoryAppPreferences(onboardingComplete: true),
+        surveyStore: store,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.ballot_outlined).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create survey'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save draft'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a title with at least 4 characters.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Add a description with at least 12 characters.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Shared garden plans',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'Help shape the next improvements to our shared garden.',
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<SurveyCategory>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Community').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save draft'));
+    await tester.pumpAndSettle();
+
+    expect(store.surveys, hasLength(1));
+    expect(store.surveys.single.title, 'Shared garden plans');
+    expect(store.surveys.single.category, SurveyCategory.community);
+    expect(store.surveys.single.status, SurveyStatus.draft);
+    expect(find.text('Shared garden plans'), findsOneWidget);
+    expect(find.textContaining('Community · Draft'), findsOneWidget);
+  });
+
+  testWidgets('questions save their answer type and required setting', (
+    tester,
+  ) async {
+    final store = SurveyStore.memory();
+    addTearDown(store.dispose);
+    await tester.pumpWidget(
+      SurveyraApp(
+        preferences: MemoryAppPreferences(onboardingComplete: true),
+        surveyStore: store,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.ballot_outlined).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create survey'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Neighborhood priorities',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'Tell us what matters most to your household.',
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<SurveyCategory>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Community').last);
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView).last, const Offset(0, -260));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add question'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextFormField),
+          )
+          .first,
+      'Which shared space should improve first?',
+    );
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextFormField),
+          )
+          .at(1),
+      'Garden\nPlay area',
+    );
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Add question'),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView).last, const Offset(0, -260));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add question'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextFormField),
+          )
+          .first,
+      'Which improvements would you support?',
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<SurveyQuestionType>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Multiple choice').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextFormField),
+          )
+          .at(1),
+      'Lighting\nBenches\nPlanting',
+    );
+    await tester.tap(find.byType(Switch).last);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Add question'),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView).last, const Offset(0, -260));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add question'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextFormField),
+          )
+          .first,
+      'What else should we consider?',
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<SurveyQuestionType>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Text response').last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Add question'),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save draft'));
+    await tester.pumpAndSettle();
+    final questions = store.surveys.single.questions;
+    expect(questions, hasLength(3));
+    expect(questions[0].type, SurveyQuestionType.singleChoice);
+    expect(questions[0].options, ['Garden', 'Play area']);
+    expect(questions[0].isRequired, isTrue);
+    expect(questions[1].type, SurveyQuestionType.multipleChoice);
+    expect(questions[1].isRequired, isFalse);
+    expect(questions[2].type, SurveyQuestionType.text);
+    expect(questions[2].options, isEmpty);
+  });
+
+  test('survey store restores surveys and questions after reload', () async {
+    final storage = MemorySurveyStorage();
+    final original = SurveyStore.memory(storage: storage);
+    final survey = Survey.draft(
+      title: 'Community garden plan',
+      description: 'Choose improvements for the shared garden.',
+      category: SurveyCategory.community,
+      questions: [
+        SurveyQuestion.create(
+          prompt: 'Which area should we improve?',
+          type: SurveyQuestionType.multipleChoice,
+          options: ['Garden beds', 'Pathways'],
+          isRequired: false,
+        ),
+      ],
+    );
+    await original.save(survey);
+
+    final restored = SurveyStore.memory(storage: storage);
+    await restored.load();
+
+    expect(restored.surveys, hasLength(1));
+    expect(restored.surveys.single.title, survey.title);
+    expect(
+      restored.surveys.single.questions.single.type,
+      SurveyQuestionType.multipleChoice,
+    );
+    expect(restored.surveys.single.questions.single.options, [
+      'Garden beds',
+      'Pathways',
+    ]);
+    expect(restored.surveys.single.questions.single.isRequired, isFalse);
+    original.dispose();
+    restored.dispose();
   });
 }
 

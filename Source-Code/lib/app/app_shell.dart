@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/history/history_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/surveys/data/survey_store.dart';
+import '../features/surveys/presentation/create_survey_screen.dart';
 import '../features/surveys/surveys_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -10,10 +12,12 @@ class AppShell extends StatefulWidget {
     super.key,
     required this.themeMode,
     required this.onThemeModeChanged,
+    required this.surveyStore,
   });
 
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+  final SurveyStore surveyStore;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -51,18 +55,36 @@ class _AppShellState extends State<AppShell> {
 
   Widget _currentPage() {
     return switch (_selectedIndex) {
-      0 => DashboardScreen(
-        onOpenSurveys: () => _selectTab(1),
-        onOpenHistory: () => _selectTab(2),
-        onOpenSettings: () => _selectTab(3),
+      0 => AnimatedBuilder(
+        animation: widget.surveyStore,
+        builder: (context, child) => DashboardScreen(
+          stats: DashboardStats(
+            totalSurveys: widget.surveyStore.totalSurveys,
+            openSurveys: widget.surveyStore.openSurveys,
+          ),
+          onOpenSurveys: () => _selectTab(1),
+          onOpenHistory: () => _selectTab(2),
+          onOpenSettings: () => _selectTab(3),
+        ),
       ),
-      1 => const SurveysScreen(),
+      1 => SurveysScreen(
+        store: widget.surveyStore,
+        onCreateSurvey: _createSurvey,
+      ),
       2 => const HistoryScreen(),
       _ => SettingsScreen(
         themeMode: widget.themeMode,
         onThemeModeChanged: widget.onThemeModeChanged,
       ),
     };
+  }
+
+  Future<void> _createSurvey() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => CreateSurveyScreen(store: widget.surveyStore),
+      ),
+    );
   }
 
   @override
