@@ -1,3 +1,0 @@
-class SyncQueueTable {
-  const SyncQueueTable();
-}

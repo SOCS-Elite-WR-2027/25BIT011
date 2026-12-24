@@ -1,3 +1,0 @@
-class HomeController {
-  const HomeController();
-}

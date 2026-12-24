@@ -1,3 +1,0 @@
-class ActivityEventsTable {
-  const ActivityEventsTable();
-}

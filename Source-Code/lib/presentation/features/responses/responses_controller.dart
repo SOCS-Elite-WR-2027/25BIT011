@@ -1,3 +1,0 @@
-class ResponsesController {
-  const ResponsesController();
-}

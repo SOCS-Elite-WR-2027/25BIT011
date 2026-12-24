@@ -1,3 +1,0 @@
-class ResponseDetailController {
-  const ResponseDetailController();
-}

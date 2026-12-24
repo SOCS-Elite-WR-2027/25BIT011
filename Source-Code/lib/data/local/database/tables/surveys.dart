@@ -1,3 +1,0 @@
-class SurveysTable {
-  const SurveysTable();
-}

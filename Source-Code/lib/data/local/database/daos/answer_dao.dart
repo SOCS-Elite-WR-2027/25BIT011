@@ -1,3 +1,0 @@
-class AnswerDao {
-  const AnswerDao();
-}

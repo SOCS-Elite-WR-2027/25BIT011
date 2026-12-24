@@ -1,3 +1,0 @@
-class SyncQueueDao {
-  const SyncQueueDao();
-}

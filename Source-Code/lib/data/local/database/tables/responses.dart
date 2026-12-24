@@ -1,3 +1,0 @@
-class ResponsesTable {
-  const ResponsesTable();
-}
