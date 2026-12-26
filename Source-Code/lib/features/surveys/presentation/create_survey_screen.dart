@@ -49,21 +49,18 @@ class _CreateSurveyScreenState extends State<CreateSurveyScreen> {
     if (!_formKey.currentState!.validate() || _category == null) return;
     setState(() => _saving = true);
     try {
-      final now = DateTime.now();
-      final survey = widget.survey;
-      await widget.store.save(
-        Survey(
-          id: survey?.id ?? 'survey-${now.microsecondsSinceEpoch}',
-          title: _title.text.trim(),
-          description: _description.text.trim(),
-          category: _category!,
-          status: survey?.status ?? SurveyStatus.draft,
-          createdAt: survey?.createdAt ?? now,
-          updatedAt: now,
-          questions: List.unmodifiable(_questions),
-        ),
-      );
+      await widget.store.save(_buildSurvey());
       if (mounted) Navigator.of(context).pop(true);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not save this survey. Check device storage and try again.',
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -79,19 +76,19 @@ class _CreateSurveyScreenState extends State<CreateSurveyScreen> {
       );
       return;
     }
-    final now = DateTime.now();
-    final existing = widget.survey;
-    final survey = Survey(
-      id: existing?.id ?? 'survey-${now.microsecondsSinceEpoch}',
-      title: _title.text.trim(),
-      description: _description.text.trim(),
-      category: _category!,
-      status: existing?.status ?? SurveyStatus.draft,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-      questions: List.unmodifiable(_questions),
-    );
-    await widget.store.save(survey);
+    final survey = _buildSurvey();
+    try {
+      await widget.store.save(survey);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save the preview. Please try again.'),
+          ),
+        );
+      }
+      return;
+    }
     if (!mounted) return;
     final published = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -100,6 +97,29 @@ class _CreateSurveyScreenState extends State<CreateSurveyScreen> {
       ),
     );
     if (published == true && mounted) Navigator.of(context).pop(true);
+  }
+
+  Survey _buildSurvey() {
+    final existing = widget.survey;
+    if (existing == null) {
+      return Survey.draft(
+        title: _title.text,
+        description: _description.text,
+        category: _category!,
+        questions: _questions,
+      );
+    }
+    final now = DateTime.now();
+    return Survey(
+      id: existing.id,
+      title: _title.text.trim(),
+      description: _description.text.trim(),
+      category: _category!,
+      status: existing.status,
+      createdAt: existing.createdAt,
+      updatedAt: now,
+      questions: List.unmodifiable(_questions),
+    );
   }
 
   Future<void> _addQuestion() async {

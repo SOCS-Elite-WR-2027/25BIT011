@@ -70,14 +70,26 @@ class _TakeSurveyScreenState extends State<TakeSurveyScreen> {
         : <String>[];
   }
 
-  Future<void> _saveProgress() => widget.store.saveProgress(
-    SurveyProgress(
-      surveyId: widget.survey.id,
-      answers: Map.unmodifiable(_answers),
-      currentQuestion: _currentIndex,
-      updatedAt: DateTime.now(),
-    ),
-  );
+  Future<bool> _saveProgress() async {
+    try {
+      await widget.store.saveProgress(
+        SurveyProgress(
+          surveyId: widget.survey.id,
+          answers: Map.unmodifiable(_answers),
+          currentQuestion: _currentIndex,
+          updatedAt: DateTime.now(),
+        ),
+      );
+      return true;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save this response draft.')),
+        );
+      }
+      return false;
+    }
+  }
 
   Future<void> _next() async {
     if (_question.isRequired && !_answered(_question)) {
@@ -112,7 +124,18 @@ class _TakeSurveyScreenState extends State<TakeSurveyScreen> {
       }
     }
     setState(() => _submitting = true);
-    await widget.store.submitResponse(widget.survey, _answers);
+    try {
+      await widget.store.submitResponse(widget.survey, _answers);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not submit your response. Please try again.'),
+        ),
+      );
+      return;
+    }
     if (!mounted) return;
     await Navigator.of(context).pushReplacement<bool, bool>(
       MaterialPageRoute(
@@ -123,7 +146,7 @@ class _TakeSurveyScreenState extends State<TakeSurveyScreen> {
 
   void _setAnswer(String questionId, Object? value) {
     setState(() => _answers[questionId] = value);
-    unawaited(_saveProgress());
+    unawaited(_saveProgress().then((_) {}));
   }
 
   @override
@@ -138,8 +161,8 @@ class _TakeSurveyScreenState extends State<TakeSurveyScreen> {
             tooltip: 'Save and exit',
             onPressed: () async {
               final navigator = Navigator.of(context);
-              await _saveProgress();
-              if (mounted) navigator.pop();
+              final saved = await _saveProgress();
+              if (saved && mounted) navigator.pop();
             },
             icon: const Icon(Icons.save_outlined),
           ),

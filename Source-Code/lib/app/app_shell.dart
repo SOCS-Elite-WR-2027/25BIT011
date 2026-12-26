@@ -61,6 +61,7 @@ class _AppShellState extends State<AppShell> {
           stats: DashboardStats(
             totalSurveys: widget.surveyStore.totalSurveys,
             openSurveys: widget.surveyStore.openSurveys,
+            responses: widget.surveyStore.responses.length,
           ),
           onOpenSurveys: () => _selectTab(1),
           onOpenHistory: () => _selectTab(2),

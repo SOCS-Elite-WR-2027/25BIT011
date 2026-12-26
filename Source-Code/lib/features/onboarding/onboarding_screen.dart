@@ -165,39 +165,58 @@ class _OnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 176,
-            height: 176,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(56),
-            ),
-            child: Icon(data.icon, size: 82, color: colors.onPrimaryContainer),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final iconExtent = (constraints.maxHeight * 0.42)
+            .clamp(100, 176)
+            .toDouble();
+        final titleGap = (constraints.maxHeight * 0.06)
+            .clamp(14, 34)
+            .toDouble();
+        final descriptionGap = (constraints.maxHeight * 0.025)
+            .clamp(8, 14)
+            .toDouble();
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: iconExtent,
+                height: iconExtent,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(iconExtent * 0.32),
+                ),
+                child: Icon(
+                  data.icon,
+                  size: iconExtent * 0.47,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              SizedBox(height: titleGap),
+              Text(
+                data.title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              SizedBox(height: descriptionGap),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Text(
+                  data.description,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 34),
-          Text(
-            data.title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
-          ),
-          const SizedBox(height: 14),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Text(
-              data.description,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

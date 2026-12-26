@@ -7,6 +7,7 @@ import '../../core/widgets/surveyra_card.dart';
 import 'data/survey_store.dart';
 import 'domain/survey.dart';
 import 'presentation/create_survey_screen.dart';
+import '../results/results_screen.dart';
 import 'presentation/survey_preview_screen.dart';
 import 'presentation/survey_response_detail_screen.dart';
 import 'presentation/take_survey_screen.dart';
@@ -58,13 +59,26 @@ class _SurveysScreenState extends State<SurveysScreen> {
               subtitle: 'Questions and conversations from your neighborhood.',
             ),
             const SizedBox(height: 20),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: SurveyraButton(
-                label: 'Create survey',
-                icon: Icons.add_rounded,
-                onPressed: widget.onCreateSurvey,
-              ),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                SurveyraButton(
+                  label: 'Create survey',
+                  icon: Icons.add_rounded,
+                  onPressed: widget.onCreateSurvey,
+                ),
+                SurveyraButton(
+                  label: 'View results',
+                  icon: Icons.bar_chart_rounded,
+                  style: SurveyraButtonStyle.outlined,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ResultsScreen(store: widget.store),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 18),
             TextField(

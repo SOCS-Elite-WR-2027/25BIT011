@@ -9,6 +9,8 @@ import 'package:surveyra/features/surveys/data/survey_store.dart';
 import 'package:surveyra/features/surveys/domain/survey.dart';
 import 'package:surveyra/features/surveys/presentation/take_survey_screen.dart';
 import 'package:surveyra/features/history/history_screen.dart';
+import 'package:surveyra/features/results/results_screen.dart';
+import 'package:surveyra/features/surveys/surveys_screen.dart';
 
 void main() {
   testWidgets('first launch completes onboarding and opens the app', (
@@ -543,6 +545,74 @@ void main() {
       find.text('Add a water station.', skipOffstage: false),
       findsOneWidget,
     );
+  });
+
+  testWidgets('results dashboard summarizes local survey answers', (
+    tester,
+  ) async {
+    final store = SurveyStore.memory();
+    addTearDown(store.dispose);
+    final survey = Survey.draft(
+      title: 'Park improvements',
+      description: 'Choose what to improve in the park.',
+      category: SurveyCategory.facilities,
+      questions: [
+        SurveyQuestion.create(
+          prompt: 'Which improvement comes first?',
+          type: SurveyQuestionType.singleChoice,
+          options: ['Lighting', 'Benches'],
+        ),
+      ],
+    );
+    await store.save(survey);
+    await store.submitResponse(survey, {
+      survey.questions.single.id: 'Lighting',
+    });
+    await store.submitResponse(survey, {survey.questions.single.id: 'Benches'});
+
+    await tester.pumpWidget(MaterialApp(home: ResultsScreen(store: store)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Survey results'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Park improvements'), findsOneWidget);
+    expect(find.text('Which improvement comes first?'), findsOneWidget);
+    expect(find.text('1 (50%)'), findsNWidgets(2));
+  });
+
+  testWidgets('survey search filters the local survey list', (tester) async {
+    final store = SurveyStore.memory();
+    addTearDown(store.dispose);
+    await store.save(
+      Survey.draft(
+        title: 'Garden renewal',
+        description: 'Plan a shared garden update.',
+        category: SurveyCategory.community,
+      ),
+    );
+    await store.save(
+      Survey.draft(
+        title: 'Street lighting',
+        description: 'Review lighting around the block.',
+        category: SurveyCategory.safety,
+      ),
+    );
+    expect(store.surveys, hasLength(2));
+    expect(store.surveys.map((survey) => survey.id).toSet(), hasLength(2));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SurveysScreen(store: store, onCreateSurvey: () {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'garden');
+    await tester.pumpAndSettle();
+    expect(find.text('Garden renewal'), findsOneWidget);
+    expect(find.text('Street lighting'), findsNothing);
+    expect(find.text('No matching surveys'), findsNothing);
   });
 }
 

@@ -22,6 +22,7 @@ class _SurveyraAppState extends State<SurveyraApp> {
   late final AppPreferences _preferences;
   late final SurveyStore _surveyStore;
   late final bool _ownsSurveyStore;
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   bool _isLoading = true;
   bool _hasCompletedOnboarding = false;
   bool _startupFailed = false;
@@ -70,14 +71,31 @@ class _SurveyraAppState extends State<SurveyraApp> {
   }
 
   Future<void> _completeOnboarding() async {
-    await _preferences.completeOnboarding();
-    if (!mounted) return;
-    setState(() => _hasCompletedOnboarding = true);
+    try {
+      await _preferences.completeOnboarding();
+      if (!mounted) return;
+      setState(() => _hasCompletedOnboarding = true);
+    } catch (_) {
+      _messengerKey.currentState?.showSnackBar(
+        const SnackBar(
+          content: Text('Could not save onboarding preferences. Try again.'),
+        ),
+      );
+    }
   }
 
   Future<void> _changeThemeMode(ThemeMode mode) async {
+    final previous = _themeMode;
     setState(() => _themeMode = mode);
-    await _preferences.saveThemeMode(mode);
+    try {
+      await _preferences.saveThemeMode(mode);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _themeMode = previous);
+      _messengerKey.currentState?.showSnackBar(
+        const SnackBar(content: Text('Could not save your theme preference.')),
+      );
+    }
   }
 
   @override
@@ -85,6 +103,7 @@ class _SurveyraAppState extends State<SurveyraApp> {
     return MaterialApp(
       title: 'Surveyra',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _messengerKey,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,

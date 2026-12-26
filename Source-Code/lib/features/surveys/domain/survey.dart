@@ -15,6 +15,7 @@ enum SurveyStatus { draft, published }
 enum SurveyQuestionType { singleChoice, multipleChoice, text }
 
 int _questionIdSequence = 0;
+int _surveyIdSequence = 0;
 
 extension SurveyQuestionTypeLabel on SurveyQuestionType {
   String get label => switch (this) {
@@ -93,7 +94,7 @@ class Survey {
   }) {
     final now = DateTime.now();
     return Survey(
-      id: 'survey-${now.microsecondsSinceEpoch}',
+      id: 'survey-${now.microsecondsSinceEpoch}-${_surveyIdSequence++}',
       title: title.trim(),
       description: description.trim(),
       category: category,
